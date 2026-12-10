@@ -1,219 +1,492 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aftab</title>
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    
-    <link rel="stylesheet" href="styles.css">
-    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aftab Hossain (DeadShotAnk) — Systems &amp; Edge Portfolio</title>
+  <meta name="description" content="Portfolio of Aftab Hossain (DeadShotAnk) — BSc CSE student at UIU, backend developer &amp; Oracle Cloud ARM infrastructure builder." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
 </head>
+<body>
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <div class="ambient-noise" aria-hidden="true"></div>
 
-<body class="bg-zinc-950 text-zinc-400 selection:bg-indigo-500/30">
+  <!-- Navigation -->
+  <nav class="site-nav" aria-label="Primary">
+    <div class="nav-inner">
+      <a href="#home" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Aftab</span>
+        <span class="brand-tag">// vnic-main</span>
+      </a>
 
-    <nav class="fixed w-full z-50 backdrop-blur-md border-b border-white/5 bg-zinc-950/50">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <a href="#home" class="text-white font-bold tracking-tighter uppercase shrink-0">Aftab</a>
-            
-            <div class="flex items-center gap-3 sm:gap-8 text-xs sm:text-sm font-medium">
-                <a href="#home" class="hover:text-white transition-colors">Home</a>
-                <a href="#work" class="hover:text-white transition-colors">Work</a>
-                <a href="#about" class="hover:text-white transition-colors">About</a>
+      <div class="nav-links">
+        <a href="#home" class="nav-link active">Overview</a>
+        <a href="#work" class="nav-link">Labs &amp; Work</a>
+        <a href="#journey" class="nav-link">Journey</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="certificates.html" class="nav-link">Certificates</a>
+      </div>
 
-                <div id="contact-wrapper" class="relative flex items-center bg-indigo-600 rounded-full overflow-hidden transition-all duration-500 ease-in-out w-[85px] h-[36px] sm:w-[100px] sm:h-[40px]">
-                    
-                    <button id="main-contact-btn" class="absolute inset-0 z-20 text-white flex items-center justify-center transition-opacity duration-300">
-                        Contact
-                    </button>
+      <div class="nav-actions">
+        <button id="cmd-trigger" class="cmd-trigger" type="button" aria-label="Open command palette">
+          <i class="fa-solid fa-magnifying-glass" style="font-size:0.7rem;"></i>
+          <span class="cmd-text">Search</span>
+          <span class="kbd">Ctrl K</span>
+        </button>
 
-                    <div id="evolved-buttons" class="flex w-full h-full opacity-0 pointer-events-none transition-opacity duration-300">
-                        <a href="mailto:mohammad.aftab1674@gmail.com" class="flex-1 flex items-center justify-center hover:bg-white/10 transition-colors border-r border-white/10">
-                            <i class="fa-regular fa-envelope text-white"></i>
-                        </a>
-                        <a href="https://wa.me/8801340862641" target="_blank" class="flex-1 flex items-center justify-center hover:bg-white/10 transition-colors">
-                            <i class="fab fa-whatsapp text-white text-lg"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
+        <div id="contact-wrapper">
+          <button id="main-contact-btn" type="button" aria-expanded="false" aria-controls="evolved-buttons">
+            Contact
+          </button>
+          <div id="evolved-buttons">
+            <a href="mailto:mohammad.aftab1674@gmail.com" aria-label="Send Email">
+              <i class="fa-regular fa-envelope"></i>
+            </a>
+            <a href="https://wa.me/8801340862641" target="_blank" rel="noopener" aria-label="Message on WhatsApp">
+              <i class="fab fa-whatsapp"></i>
+            </a>
+          </div>
         </div>
-    </nav>
 
-    <section id="home" class="relative pt-32 pb-20 px-6 overflow-hidden">
-        <div class="absolute top-0 right-0 -translate-y-1/2 translate-x-1/4 w-[600px] h-[600px] bg-indigo-600/5 blur-[120px] rounded-full pointer-events-none"></div>
+        <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mobile-drawer">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
 
-        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-4">
-            <div class="w-full md:w-[55%] z-10 order-2 md:order-1">
-                <h1 class="text-5xl md:text-7xl font-bold text-white tracking-tight leading-[1.1]">
-                    Building digital <span class="bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent">experiences</span><br> on the edge.
-                </h1>
-                <p class="mt-6 text-lg text-zinc-400 max-w-md leading-relaxed">
-                    I'm Aftab, a developer focused on performance and clean architecture. Currently optimizing my infrastructure on Oracle Cloud.
-                </p>
-                
-                <div class="mt-10 flex flex-wrap items-center gap-6">
-                    <a href="#work" class="px-8 py-3 bg-indigo-600 text-white font-medium rounded-full hover:bg-indigo-500 transition-all shadow-lg shadow-indigo-500/20">View Projects</a>
-                    <div class="flex gap-4 text-zinc-500 font-medium items-center">
-                        <a href="https://github.com/DeadShotAnk" target="_blank" class="hover:text-white transition-colors"><i class="fab fa-github mr-1"></i> GitHub</a>
-                        <span class="text-zinc-800">/</span>
-                        <a href="https://discord.gg/BZTs6M8p" target="_blank" class="hover:text-white transition-colors"><i class="fab fa-discord mr-1"></i> Discord</a>
-                    </div>
-                </div>
+    <div id="mobile-drawer" class="mobile-drawer">
+      <a href="#home" class="nav-link">Overview</a>
+      <a href="#work" class="nav-link">Labs &amp; Work</a>
+      <a href="#journey" class="nav-link">Journey</a>
+      <a href="#about" class="nav-link">About</a>
+      <a href="certificates.html" class="nav-link">Certificates</a>
+    </div>
+  </nav>
+
+  <!-- Hero Stage -->
+  <main>
+    <section id="home" class="hero-section">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-main">
+            <div class="status-pill">
+              <span class="dot" aria-hidden="true"></span>
+              <span>ONLINE · OCI ARM64 · TLS 1.3</span>
             </div>
 
-            <div class="w-full md:w-[45%] order-1 md:order-2 flex justify-center md:justify-end">
-                <div class="relative group">
-                    <div class="absolute top-10 -left-6 floating-icon icon-1"><i class="fab fa-html5 text-orange-500 text-3xl"></i></div>
-                    <div class="absolute top-40 -right-4 floating-icon icon-2"><i class="fab fa-js text-yellow-400 text-4xl"></i></div>
-                    <div class="absolute -top-10 right-20 floating-icon icon-3"><i class="fab fa-python text-blue-400 text-4xl"></i></div>
-                    <div class="absolute bottom-20 -left-12 floating-icon icon-4"><i class="fab fa-node-js text-green-500 text-4xl"></i></div>
-                    <div class="absolute -bottom-4 right-10 floating-icon icon-1"><i class="fa-solid fa-gem text-red-500 text-3xl"></i></div>
-                    <div class="absolute top-1/2 -right-16 floating-icon icon-2"><i class="fa-solid fa-code text-indigo-400 text-2xl"></i></div>
+            <h1 class="hero-h1">
+              Engineering resilient <span class="gradient-text">systems</span> on the edge.
+            </h1>
 
-                    <div class="absolute inset-0 bg-indigo-500/20 blur-[80px] rounded-full scale-75 group-hover:scale-100 transition-transform duration-1000"></div>
-                    <div class="relative w-72 h-[400px] md:w-[450px] md:h-[550px]">
-                        <img src="assets/profile.webp" alt="Aftab Profile" 
-                             class="w-full h-full object-contain filter contrast-[1.05] drop-shadow-[0_0_40px_rgba(99,102,241,0.15)] transition-transform duration-700 group-hover:scale-[1.02]">
-                    </div>
-                </div>
+            <p class="hero-lead">
+              I'm <strong>Aftab Hossain</strong> (<strong>DeadShotAnk</strong>) — a Computer Science undergraduate at United International University focused on backend systems, Oracle Cloud ARM infrastructure, and developer tools like <strong>MarkItDown</strong>.
+            </p>
+
+            <div class="hero-ctas">
+              <a href="#work" class="btn-primary">
+                <span>Explore MarkItDown Lab</span>
+                <i class="fa-solid fa-arrow-down" style="font-size:0.78rem;"></i>
+              </a>
+              <a href="certificates.html" class="btn-ghost">
+                <i class="fa-solid fa-award" style="color:var(--amber);"></i>
+                <span>Certificates (03)</span>
+              </a>
             </div>
+
+            <div class="hero-socials">
+              <a href="https://github.com/DeadShotAnk" target="_blank" rel="noopener">
+                <i class="fab fa-github"></i><span>GitHub</span>
+              </a>
+              <span>/</span>
+              <a href="https://discord.gg/BZTs6M8p" target="_blank" rel="noopener">
+                <i class="fab fa-discord"></i><span>Discord</span>
+              </a>
+              <span>/</span>
+              <a href="mailto:mohammad.aftab1674@gmail.com">
+                <i class="fa-regular fa-envelope"></i><span>mohammad.aftab1674@gmail.com</span>
+              </a>
+            </div>
+          </div>
+
+          <aside class="bento-card portrait-card" aria-label="Node Telemetry & Profile">
+            <div class="portrait-topbar">
+              <span><i class="fa-solid fa-server" style="color:var(--accent-soft);"></i> HOST: vnic-main</span>
+              <span>me-aftab.duckdns.org</span>
+            </div>
+
+            <div class="portrait-stage">
+              <div class="portrait-ring" aria-hidden="true"></div>
+              <img src="assets/profile.webp" alt="Aftab Hossain Portrait" class="portrait-img" width="747" height="1024" />
+            </div>
+
+            <div class="telemetry-bar">
+              <div class="tele-cell">
+                <span class="tele-label">Arch</span>
+                <span class="tele-val">OCI ARM64</span>
+              </div>
+              <div class="tele-cell">
+                <span class="tele-label">Proxy</span>
+                <span class="tele-val">Nginx + SSL</span>
+              </div>
+              <div class="tele-cell">
+                <span class="tele-label">Next Lab</span>
+                <span class="tele-val" style="color:var(--emerald);">/markitdown/</span>
+              </div>
+            </div>
+          </aside>
         </div>
+
+        <!-- Capability Bento Strip -->
+        <div class="cap-grid">
+          <div class="bento-card cap-card">
+            <span class="cap-num">01 // INFRASTRUCTURE</span>
+            <h2 class="cap-title">OCI Always-Free ARM</h2>
+            <p class="cap-text">Hardened Ubuntu nodes, Nginx TLS termination, Dockerized private services, and capacity automation.</p>
+          </div>
+
+          <div class="bento-card cap-card">
+            <span class="cap-num">02 // LIVE TOOLING</span>
+            <h2 class="cap-title">MarkItDown Pipeline</h2>
+            <p class="cap-text">Client sandbox live today; server parser hook wired for <code>/markitdown/</code> deployment.</p>
+          </div>
+
+          <div class="bento-card cap-card">
+            <span class="cap-num">03 // ARCHITECTURE</span>
+            <h2 class="cap-title">Zero-Bloat Frontend</h2>
+            <p class="cap-text">Static WebP delivery, custom CSS design tokens, spotlight cards, and instant <code>Ctrl+K</code> navigation.</p>
+          </div>
+
+          <a href="certificates.html" class="bento-card cap-card">
+            <span class="cap-num">04 // ARCHIVE</span>
+            <h2 class="cap-title">Verified Credentials</h2>
+            <p class="cap-text">Explore 03 certificates spanning Robotics, Journalism, and National English competitions →</p>
+          </a>
+        </div>
+      </div>
     </section>
 
-    <section id="about" class="py-24 px-6 border-t border-white/5 bg-zinc-950/50">
-        <div class="max-w-6xl mx-auto">
-            <div class="grid md:grid-cols-2 gap-16 items-start">
-                <div>
-                    <h2 class="text-3xl font-bold text-white mb-6">About Me</h2>
-                    <p class="text-zinc-400 leading-relaxed mb-6">
-                        Known as <span class="text-white font-medium">DeadShotAnk</span> online, I specialize in backend systems and infrastructure optimization. My current passion is pushing the limits of <span class="text-indigo-400">Oracle Cloud ARM instances</span> to build robust, scalable environments.
-                    </p>
-                    <p class="text-zinc-400 leading-relaxed">
-                        I bridge the gap between code and infrastructure, ensuring that every deployment is as fast and secure as the code it runs.
-                    </p>
-                </div>
-
-                <div class="bg-zinc-900/50 p-8 rounded-3xl border border-white/5">
-                    <h3 class="text-xl font-semibold text-white mb-6">Direct Channels</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <a href="https://discord.gg/BZTs6M8p" target="_blank" class="flex items-center gap-3 p-4 bg-zinc-950 rounded-2xl border border-white/5 hover:border-indigo-500/50 transition-all group">
-                            <i class="fab fa-discord text-2xl group-hover:text-indigo-400"></i>
-                            <span class="text-sm font-medium text-zinc-300">Discord Server</span>
-                        </a>
-
-                        <a href="https://www.instagram.com/maybe.aftab/" target="_blank" class="flex items-center gap-3 p-4 bg-zinc-950 rounded-2xl border border-white/5 hover:border-pink-500/50 transition-all group">
-                            <i class="fab fa-instagram text-2xl group-hover:text-pink-400"></i>
-                            <span class="text-sm font-medium text-zinc-300">Instagram</span>
-                        </a>
-
-                        <a href="https://www.facebook.com/maybe.aftab" target="_blank" class="flex items-center gap-3 p-4 bg-zinc-950 rounded-2xl border border-white/5 hover:border-blue-600/50 transition-all group">
-                            <i class="fab fa-facebook text-2xl group-hover:text-blue-500"></i>
-                            <span class="text-sm font-medium text-zinc-300">Facebook</span>
-                        </a>
-
-                        <a href="https://wa.me/8801340862641" target="_blank" class="flex items-center gap-3 p-4 bg-zinc-950 rounded-2xl border border-white/5 hover:border-emerald-500/50 transition-all group">
-                            <i class="fab fa-whatsapp text-2xl group-hover:text-emerald-400"></i>
-                            <span class="text-sm font-medium text-zinc-300">WhatsApp</span>
-                        </a>
-                    </div>
-                    <div class="mt-4 sm:col-span-2">
-                        <a href="certificates.html" 
-                        class="flex items-center justify-center gap-3 p-4 bg-zinc-950 rounded-2xl border border-white/5 hover:border-yellow-500/50 transition-all group">
-                            
-                            <i class="fa-solid fa-award text-2xl group-hover:text-yellow-400"></i>
-                            
-                            <span class="text-sm font-medium text-zinc-300">
-                                Certificates
-                            </span>
-                        </a>
-                    </div>
-                </div>
-            </div>
+    <!-- Flagship Labs & Selected Work -->
+    <section id="work" class="section-block">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <div class="section-kicker">01 // Flagship Labs &amp; Projects</div>
+            <h2 class="section-title">Interactive Systems &amp; Live Builds</h2>
+          </div>
+          <p class="section-desc">
+            Try the MarkItDown client sandbox directly below, or inspect the infrastructure powering this portfolio.
+          </p>
         </div>
+
+        <!-- MarkItDown Interactive Live Lab -->
+        <article class="bento-card lab-card" aria-label="MarkItDown Live Studio">
+          <div class="lab-header">
+            <div>
+              <div class="lab-badges">
+                <span class="pill-badge accent">FLAGSHIP PROJECT</span>
+                <span class="pill-badge live"><i class="fa-solid fa-circle" style="font-size:0.45rem;"></i> CLIENT SANDBOX ACTIVE</span>
+                <span class="pill-badge mono">ROUTE HOOK: /markitdown/</span>
+              </div>
+              <h3 class="lab-title">MarkItDown Live Studio</h3>
+              <p class="lab-subtitle">
+                Convert raw HTML, CSV, JSON, or structured documents into clean, LLM-ready Markdown. Test locally now with zero uploads—built to connect seamlessly to the upcoming <code>/markitdown/</code> server backend.
+              </p>
+            </div>
+
+            <div class="lab-actions">
+              <button id="lab-arch-btn" type="button" class="btn-ghost" aria-expanded="false" aria-controls="lab-arch-drawer">
+                <i class="fa-solid fa-diagram-project"></i>
+                <span>Nginx / Docker Hook</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="lab-arch-drawer" class="arch-drawer">
+            <div style="color:var(--text-1);font-weight:500;">Deployment Blueprint for Oracle VM (<code>vnic-main</code>):</div>
+            <p style="margin-top:4px;">When you upload MarkItDown as a container on port <code>8090</code>, drop this block alongside <code>/vault/</code> in Nginx so binary parsers (PDF, DOCX, PPTX) activate automatically via <code>POST /markitdown/api/convert</code>:</p>
+            <pre>location /markitdown/ {
+    proxy_pass http://127.0.0.1:8090/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    client_max_body_size 25M;
+}</pre>
+          </div>
+
+          <div class="lab-toolbar">
+            <div class="preset-group" role="group" aria-label="Sample inputs">
+              <button type="button" class="tab-btn active" data-lab-preset="invoice">Invoice.html (Sample)</button>
+              <button type="button" class="tab-btn" data-lab-preset="csv">Benchmarks.csv (Sample)</button>
+              <button type="button" class="tab-btn" data-lab-preset="notes">Systems-Notes.html (Sample)</button>
+            </div>
+
+            <div class="view-tabs" role="group" aria-label="Output view mode">
+              <button type="button" class="tab-btn active" data-lab-view="raw">Markdown</button>
+              <button type="button" class="tab-btn" data-lab-view="preview">Preview</button>
+              <button type="button" id="lab-copy-btn" class="tab-btn">
+                <i class="fa-regular fa-copy"></i> Copy MD
+              </button>
+            </div>
+          </div>
+
+          <div class="lab-split">
+            <div class="lab-pane">
+              <div class="pane-head">
+                <strong>INPUT SOURCE</strong>
+                <span id="lab-source-name">invoice-oci-sample.html</span>
+              </div>
+              <div id="lab-dropzone" class="drop-zone">
+                <span>Drop <code>.html</code>, <code>.csv</code>, <code>.json</code>, or <code>.txt</code> here</span>
+                <label class="file-label" for="lab-file">
+                  <i class="fa-solid fa-upload"></i> Browse file
+                </label>
+                <input id="lab-file" type="file" hidden accept=".html,.htm,.csv,.json,.txt,.md,.xml,.pdf,.docx,.pptx" />
+              </div>
+              <textarea id="lab-input" class="lab-textarea" spellcheck="false" aria-label="Source input for Markdown conversion"></textarea>
+            </div>
+
+            <div class="lab-pane">
+              <div class="pane-head">
+                <strong>MARKDOWN OUTPUT</strong>
+                <span id="lab-stats">0 B in → 0 B MD</span>
+              </div>
+              <pre id="lab-output" class="lab-output"></pre>
+              <div id="lab-preview" class="lab-preview" hidden></div>
+            </div>
+          </div>
+
+          <div class="lab-footer">
+            <div class="tech-row">
+              <span class="tech-tag">Python</span>
+              <span class="tech-tag">MarkItDown</span>
+              <span class="tech-tag">Vanilla DOM Parser</span>
+              <span class="tech-tag">Nginx Proxy</span>
+              <span class="tech-tag">Docker</span>
+            </div>
+            <span class="lab-notice">Local browser conversion runs immediately; PDF/Office parsers activate on <code>/markitdown/</code> upload.</span>
+          </div>
+        </article>
+
+        <!-- Supporting Infrastructure & Portfolio Cards -->
+        <div class="projects-grid">
+          <article class="bento-card project-card">
+            <div>
+              <div class="project-head">
+                <div class="project-icon"><i class="fa-solid fa-server"></i></div>
+                <span class="pill-badge live">LIVE ON VM</span>
+              </div>
+              <h3 class="project-title">OCI ARM Infrastructure</h3>
+              <p class="project-desc">
+                Self-managed Oracle Cloud Always-Free ARM instance (<code>vnic-main</code>) running Nginx with Let's Encrypt TLS, Dockerized Vaultwarden at <code>/vault/</code>, and automated OCI capacity provisioning scripts.
+              </p>
+            </div>
+            <div class="tech-row">
+              <span class="tech-tag">Ubuntu Linux</span>
+              <span class="tech-tag">Nginx</span>
+              <span class="tech-tag">Docker</span>
+              <span class="tech-tag">Certbot SSL</span>
+            </div>
+          </article>
+
+          <article class="bento-card project-card">
+            <div>
+              <div class="project-head">
+                <div class="project-icon"><i class="fa-solid fa-layer-group"></i></div>
+                <span class="pill-badge accent">PORTFOLIO V2</span>
+              </div>
+              <h3 class="project-title">Aftab.dev Architecture</h3>
+              <p class="project-desc">
+                Unified static design system combining an Obsidian Bento layout, mouse-tracked spotlight surfaces, <code>Ctrl+K</code> command navigation, WebP assets, and a filterable certificate vault.
+              </p>
+            </div>
+            <div class="tech-row">
+              <span class="tech-tag">HTML5</span>
+              <span class="tech-tag">CSS Variables</span>
+              <span class="tech-tag">Vanilla JS</span>
+              <span class="tech-tag">DuckDNS</span>
+            </div>
+          </article>
+        </div>
+      </div>
     </section>
-    <section id="journey" class="py-24 px-6 border-t border-white/5 bg-zinc-950">
-        <div class="max-w-5xl mx-auto">
-            <h2 class="text-xs font-bold tracking-widest text-indigo-500 uppercase mb-16 text-center">Education Journey</h2>
-            
-            <div class="relative">
-                <div class="absolute top-[105px] left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent hidden md:block"></div>
-                
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-12 relative z-10">
-                    <div class="timeline-item opacity-0 translate-y-8 transition-all duration-700 flex flex-col items-center text-center">
-                        <div class="w-16 h-16 bg-zinc-900 border border-white/10 rounded-2xl flex items-center justify-center mb-6 group-hover:border-indigo-500 transition-colors">
-                            <i class="fa-solid fa-school text-2xl text-indigo-400"></i>
-                        </div>
-                        <h3 class="text-white font-bold text-lg mb-1">School</h3>
-                        <div class="h-[2px] w-12 bg-indigo-500/30 mb-4"></div> 
-                        <p class="text-zinc-400 text-sm">MCPSC</p>                  
-                        <p class="text-white font-semibold text-sm mb-6">SSC</p>
-                        <div class="w-4 h-4 rounded-full bg-indigo-600 border-4 border-zinc-950 ring-1 ring-indigo-500/50 hidden md:block"></div>
-                        <p class="mt-4 text-xs font-medium text-indigo-500 hidden md:block">2014 – 2023</p>
-                    </div>
 
-                    <div class="timeline-item opacity-0 translate-y-8 transition-all duration-700 delay-200 flex flex-col items-center text-center">
-                        <div class="w-16 h-16 bg-zinc-900 border border-white/10 rounded-2xl flex items-center justify-center mb-6">
-                            <i class="fa-solid fa-graduation-cap text-2xl text-indigo-400"></i>
-                        </div>
-                        <h3 class="text-white font-bold text-lg mb-1">College</h3>
-                        <div class="h-[2px] w-12 bg-indigo-500/30 mb-4"></div>
-                        <p class="text-zinc-400 text-sm">MCPSC</p>
-                        <p class="text-white font-semibold text-sm mb-6">HSC</p>
-                        <div class="w-4 h-4 rounded-full bg-indigo-600 border-4 border-zinc-950 ring-1 ring-indigo-500/50 hidden md:block"></div>
-                        <p class="mt-4 text-xs font-medium text-indigo-500 hidden md:block">2023 – 2025</p>
-                    </div>
-
-                    <div class="timeline-item opacity-0 translate-y-8 transition-all duration-700 delay-400 flex flex-col items-center text-center">
-                        <div class="w-16 h-16 bg-zinc-900 border border-indigo-500/50 rounded-2xl flex items-center justify-center mb-6 relative">
-                            <div class="absolute inset-0 bg-indigo-500/10 blur-xl rounded-full"></div>
-                            <i class="fa-solid fa-code text-2xl text-indigo-400 relative z-10"></i>
-                        </div>
-                        <h3 class="text-white font-bold text-lg mb-1">University</h3>
-                        <div class="h-[2px] w-12 bg-indigo-500/30 mb-4"></div>
-                        <p class="text-zinc-400 text-sm">United International University</p>
-                        <p class="text-white font-semibold text-sm mb-6">BSc in CSE</p>
-                        <div class="w-4 h-4 rounded-full bg-zinc-950 border-4 border-indigo-500 ring-4 ring-indigo-500/20 animate-pulse hidden md:block"></div>
-                        <p class="mt-4 text-xs font-medium text-indigo-400 hidden md:block">Ongoing</p>
-                    </div>
-                </div>
-            </div>
+    <!-- Education Journey -->
+    <section id="journey" class="section-block">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <div class="section-kicker">02 // Education Journey</div>
+            <h2 class="section-title">Academic Progression</h2>
+          </div>
+          <p class="section-desc">Building foundational science and engineering skills toward systems software.</p>
         </div>
-    </section>    
 
-    <section id="work" class="py-20 px-6 border-t border-white/5">
-        <div class="max-w-5xl mx-auto">
-            <h2 class="text-xs font-bold tracking-widest text-indigo-500 uppercase mb-12">Selected Projects</h2>
-            <div class="grid md:grid-cols-2 gap-8">
-                <div class="glow-card group relative bg-zinc-900 border border-white/5 p-8 rounded-2xl hover:border-indigo-500/50 transition-all duration-300">
-                    <h3 class="text-xl font-semibold text-white mb-2">OCI Infrastructure</h3>
-                    <p class="text-sm">Optimizing Always-Free tier ARM instances with custom hunting scripts.</p>
-                    <div class="mt-4 flex gap-2">
-                        <span class="tech-tag">Ubuntu</span>
-                        <span class="tech-tag">Nginx</span>
-                        <span class="tech-tag">Python</span>
-                    </div>
-                </div>
-                <div class="glow-card group relative bg-zinc-900 border border-white/5 p-8 rounded-2xl hover:border-indigo-500/50 transition-all duration-300">
-                    <h3 class="text-xl font-semibold text-white mb-2">Personal Branding</h3>
-                    <p class="text-sm">A lightweight, SSL-secured personal site built with Tailwind and modern design patterns.</p>
-                    <div class="mt-4 flex gap-2">
-                        <span class="tech-tag">Tailwind</span>
-                        <span class="tech-tag">WebP</span>
-                        <span class="tech-tag">DuckDNS</span>
-                    </div>
-                </div>
+        <div class="timeline-grid">
+          <div class="bento-card timeline-card">
+            <div class="timeline-top">
+              <div class="timeline-icon"><i class="fa-solid fa-school"></i></div>
+              <span class="timeline-year">2014 – 2023</span>
             </div>
+            <div>
+              <h3 class="timeline-stage">School</h3>
+              <p class="timeline-org">MCPSC</p>
+            </div>
+            <span class="timeline-degree">Secondary School Certificate (SSC)</span>
+          </div>
+
+          <div class="bento-card timeline-card">
+            <div class="timeline-top">
+              <div class="timeline-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+              <span class="timeline-year">2023 – 2025</span>
+            </div>
+            <div>
+              <h3 class="timeline-stage">College</h3>
+              <p class="timeline-org">MCPSC</p>
+            </div>
+            <span class="timeline-degree">Higher Secondary Certificate (HSC)</span>
+          </div>
+
+          <div class="bento-card timeline-card">
+            <div class="timeline-top">
+              <div class="timeline-icon" style="border-color:rgba(52,211,153,0.4);color:var(--emerald);"><i class="fa-solid fa-code"></i></div>
+              <span class="timeline-year active">Ongoing</span>
+            </div>
+            <div>
+              <h3 class="timeline-stage">University</h3>
+              <p class="timeline-org">United International University</p>
+            </div>
+            <span class="timeline-degree">BSc in Computer Science &amp; Engineering</span>
+          </div>
         </div>
+      </div>
     </section>
 
-    <footer class="py-10 text-center text-xs border-t border-white/5 text-zinc-600">
-        <p>© 2026 me-aftab.duckdns.org — Secured & Fast</p>
-    </footer>
+    <!-- About & Direct Channels -->
+    <section id="about" class="section-block">
+      <div class="container">
+        <div class="section-head-row">
+          <div>
+            <div class="section-kicker">03 // Identity &amp; Channels</div>
+            <h2 class="section-title">About &amp; Direct Reach</h2>
+          </div>
+        </div>
 
-    <script src="scripts.js"></script>
+        <div class="about-grid">
+          <div class="bento-card about-card">
+            <div class="about-copy">
+              <h3 class="project-title" style="font-size:1.35rem;margin-bottom:14px;">Bridging Code &amp; Infrastructure</h3>
+              <p>
+                Known as <strong>DeadShotAnk</strong> online, I specialize in backend systems, Linux server orchestration, and keeping web services lean and observable.
+              </p>
+              <p>
+                My current focus is pushing the limits of <strong>Oracle Cloud Always-Free ARM instances</strong> to host real services—from encrypted personal tools to upcoming AI-friendly developer utilities like <strong>MarkItDown</strong>.
+              </p>
+            </div>
+            <div class="tech-row">
+              <span class="tech-tag">Backend Systems</span>
+              <span class="tech-tag">Linux / Nginx</span>
+              <span class="tech-tag">OCI ARM64</span>
+              <span class="tech-tag">Developer Tools</span>
+            </div>
+          </div>
+
+          <div class="bento-card about-card">
+            <div>
+              <h3 class="project-title" style="font-size:1.25rem;margin-bottom:16px;">Direct Channels</h3>
+              <div class="channels-grid">
+                <a href="https://discord.gg/BZTs6M8p" target="_blank" rel="noopener" class="channel-tile">
+                  <div class="channel-left">
+                    <i class="fab fa-discord"></i>
+                    <div>
+                      <div class="channel-name">Discord</div>
+                      <div class="channel-handle">Community Server</div>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.74rem;color:var(--text-3);"></i>
+                </a>
+
+                <a href="https://www.instagram.com/maybe.aftab/" target="_blank" rel="noopener" class="channel-tile">
+                  <div class="channel-left">
+                    <i class="fab fa-instagram"></i>
+                    <div>
+                      <div class="channel-name">Instagram</div>
+                      <div class="channel-handle">@maybe.aftab</div>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.74rem;color:var(--text-3);"></i>
+                </a>
+
+                <a href="https://www.facebook.com/maybe.aftab" target="_blank" rel="noopener" class="channel-tile">
+                  <div class="channel-left">
+                    <i class="fab fa-facebook"></i>
+                    <div>
+                      <div class="channel-name">Facebook</div>
+                      <div class="channel-handle">maybe.aftab</div>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.74rem;color:var(--text-3);"></i>
+                </a>
+
+                <a href="https://wa.me/8801340862641" target="_blank" rel="noopener" class="channel-tile">
+                  <div class="channel-left">
+                    <i class="fab fa-whatsapp"></i>
+                    <div>
+                      <div class="channel-name">WhatsApp</div>
+                      <div class="channel-handle">Direct Chat</div>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.74rem;color:var(--text-3);"></i>
+                </a>
+              </div>
+
+              <a href="certificates.html" class="cert-banner">
+                <div class="channel-left">
+                  <i class="fa-solid fa-award" style="color:var(--amber);"></i>
+                  <div>
+                    <div class="channel-name">Verified Certificates Archive</div>
+                    <div class="channel-handle">03 credentials · STEM, Journalism &amp; English</div>
+                  </div>
+                </div>
+                <span class="mono" style="font-size:0.76rem;color:#fde68a;">Explore →</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 me-aftab.duckdns.org — Hosted on OCI ARM · Secured &amp; Fast</span>
+      <div class="footer-links">
+        <a href="https://github.com/DeadShotAnk" target="_blank" rel="noopener">GitHub</a>
+        <a href="certificates.html">Certificates</a>
+        <a href="mailto:mohammad.aftab1674@gmail.com">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Modal -->
+  <div id="cmd-overlay" class="cmd-overlay" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="cmd-dialog">
+      <div class="cmd-input-wrap">
+        <i class="fa-solid fa-terminal" style="color:var(--accent-soft);"></i>
+        <input id="cmd-input" class="cmd-input" type="text" placeholder="Type a command or jump to section..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div id="cmd-list" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="scripts.js"></script>
 </body>
 </html>
