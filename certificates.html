@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Certificates & Achievements — Aftab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Matched from me-aftab.duckdns.org — dark minimal dev portfolio */
+      --bg:          #0a0a0a;
+      --bg-2:        #111111;
+      --bg-3:        #181818;
+      --border:      rgba(255,255,255,0.08);
+      --border-hover:rgba(255,255,255,0.18);
+      --text-1:      #f0f0f0;
+      --text-2:      #a0a0a0;
+      --text-3:      #555;
+      --accent:      #e2e2e2;
+      --accent-dim:  rgba(226,226,226,0.07);
+      --accent-glow: rgba(226,226,226,0.04);
+      --tag-bg:      rgba(255,255,255,0.06);
+      --tag-text:    #888;
+      --green:       #4ade80;
+      --radius:      10px;
+      --radius-lg:   16px;
+      --mono: 'Geist Mono', 'SF Mono', ui-monospace, monospace;
+      --sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text-1);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY (matches dark dev sites) ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-1);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-logo span { color: var(--text-3); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.82rem;
+      color: var(--text-2);
+      text-decoration: none;
+      transition: color 0.2s;
+      font-weight: 400;
+    }
+
+    .nav-links a:hover, .nav-links a.active { color: var(--text-1); }
+
+    .nav-links .nav-cta {
+      background: var(--accent-dim);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      color: var(--text-1);
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .nav-links .nav-cta:hover {
+      border-color: var(--border-hover);
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 80px 24px 64px;
+      position: relative;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-3);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .hero-tag::before {
+      content: '';
+      display: block;
+      width: 20px;
+      height: 1px;
+      background: var(--text-3);
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: var(--text-1);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 .dim { color: var(--text-3); }
+
+    .hero-sub {
+      font-size: 0.95rem;
+      color: var(--text-2);
+      font-weight: 300;
+      max-width: 460px;
+      margin-bottom: 40px;
+      line-height: 1.7;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .hero-stat .num {
+      font-family: var(--mono);
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text-1);
+      letter-spacing: -0.04em;
+    }
+
+    .hero-stat .lbl {
+      font-size: 0.78rem;
+      color: var(--text-3);
+      font-weight: 400;
+    }
+
+    .hero-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+    }
+
+    .hero-verified {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--green);
+      font-family: var(--mono);
+    }
+
+    .hero-verified::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* ── SECTION WRAPPER ── */
+    .section {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px 72px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head h2 {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-2);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      font-family: var(--mono);
+    }
+
+    .section-head .badge {
+      font-size: 0.7rem;
+      font-family: var(--mono);
+      color: var(--text-3);
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 8px;
+    }
+
+    /* ── FEATURED CARDS ── */
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 800px) { .featured-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .featured-grid { grid-template-columns: 1fr; } }
+
+    .feat-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.25s ease, transform 0.3s cubic-bezier(0.34,1.4,0.64,1), box-shadow 0.3s ease;
+      group: true;
+    }
+
+    .feat-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
+    }
+
+    .feat-card .star-badge {
+      position: absolute;
+      top: 12px; right: 12px;
+      z-index: 2;
+      background: rgba(10,10,10,0.7);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.65rem;
+      font-family: var(--mono);
+      color: var(--text-2);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* ── IMAGE CONTAINERS ── */
+    .img-wrap {
+      width: 100%;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94), opacity 0.3s;
+    }
+
+    .feat-card:hover .img-wrap img,
+    .cert-card:hover .img-wrap img { transform: scale(1.05); }
+
+    /* Placeholder tiles when image missing */
+    .img-placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--bg-3);
+    }
+
+    .img-placeholder .ph-icon {
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.6;
+    }
+
+    .img-placeholder .ph-label {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--text-3);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── CARD BODY ── */
+    .card-body {
+      padding: 16px 18px 18px;
+    }
+
+    .card-body h3 {
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--text-1);
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .card-body .issuer {
+      font-size: 0.78rem;
+      color: var(--text-3);
+      font-weight: 400;
+      margin-bottom: 12px;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--tag-text);
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 8px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── ALL CERTS GRID ── */
+    .certs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 700px) { .certs-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 420px) { .certs-grid { grid-template-columns: 1fr; } }
+
+    .cert-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.25s, transform 0.3s cubic-bezier(0.34,1.4,0.64,1), box-shadow 0.3s;
+    }
+
+    .cert-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+
+    .cert-card .img-wrap { aspect-ratio: 4/3; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 860px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transform: scale(0.93) translateY(16px);
+      transition: transform 0.3s cubic-bezier(0.34,1.3,0.64,1);
+    }
+
+    .modal-overlay.open .modal-box { transform: scale(1) translateY(0); }
+
+    .modal-img-wrap {
+      width: 100%;
+      background: var(--bg-3);
+    }
+
+    .modal-img-wrap img {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .modal-bar {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-text h3 {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-1);
+      letter-spacing: -0.01em;
+    }
+
+    .modal-text p {
+      font-size: 0.78rem;
+      color: var(--text-3);
+      font-family: var(--mono);
+      margin-top: 2px;
+    }
+
+    .modal-actions { display: flex; align-items: center; gap: 8px; }
+
+    .btn-close {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px; height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--tag-bg);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      color: var(--text-2);
+    }
+
+    .btn-close:hover {
+      border-color: var(--border-hover);
+      background: rgba(255,255,255,0.08);
+      color: var(--text-1);
+    }
+
+    .btn-open {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-family: var(--mono);
+      color: var(--text-2);
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-open:hover { border-color: var(--border-hover); color: var(--text-1); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 24px;
+      text-align: center;
+    }
+
+    .footer-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .footer-inner p {
+      font-size: 0.78rem;
+      color: var(--text-3);
+      font-family: var(--mono);
+    }
+
+    .footer-inner a {
+      color: var(--text-2);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      transition: color 0.2s;
+    }
+
+    .footer-inner a:hover { color: var(--text-1); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero         { animation: fadeUp 0.6s ease both; }
+    .feat-card,
+    .cert-card    { animation: fadeUp 0.5s ease both; }
+
+    @media (max-width: 560px) {
+      .nav-links li:not(:last-child) { display: none; }
+      .hero { padding: 52px 20px 40px; }
+    }
+
+    .back-btn {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    font-size: 14px;
+    color: #a1a1aa;
+    text-decoration: none;
+    z-index: 100;
+    transition: color 0.2s ease;
+    }
+
+    .back-btn:hover {
+        color: white;
+    }
+  </style>
+</head>
+<body>
+
+
+
+<!-- NAV — mirrors Aftab's site nav -->
+<nav>
+  <div class="nav-inner">
+    <a href="https://me-aftab.duckdns.org/" class="nav-logo">Aftab<span>.dev</span></a>
+    <ul class="nav-links">
+      <li><a href="https://me-aftab.duckdns.org/#home">Home</a></li>
+      <li><a href="https://me-aftab.duckdns.org/#work">Work</a></li>
+      <li><a href="https://me-aftab.duckdns.org/#about">About</a></li>
+      <li><a href="#" class="nav-cta active">Certificates</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">portfolio / credentials</div>
+  <h1>Certificates &<br><span class="dim">Achievements.</span></h1>
+  <p class="hero-sub">Aftab Hossain — Verified Portfolio. A curated collection of academic, communication, and technical achievements.</p>
+  <div class="hero-meta">
+    <div class="hero-stat"><span class="num">3</span><span class="lbl">certificates</span></div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat"><span class="num">3</span><span class="lbl">platforms</span></div>
+    <div class="hero-divider"></div>
+    <div class="hero-verified">all verified</div>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<div class="section">
+  <div class="section-head">
+    <h2>Featured</h2>
+    <span class="badge">03</span>
+  </div>
+
+  <div class="featured-grid">
+
+    <!-- Journalism -->
+    <div class="feat-card" onclick="openModal('images/journalism.webp','Workshop on the Art of News Writing','Participation certificate issued by IUB Journalism Club')">
+      <div class="star-badge">★ featured</div>
+      <div class="img-wrap">
+        <img src="images/journalism.webp" alt="Certificate of Journalism Workshop" loading="lazy" decoding="async">>
+      </div>
+      <div class="card-body">
+        <h3>Workshop on the Art of News Writing</h3>
+        <p class="issuer">IUB Journalism Club</p>
+        <div class="card-tags">
+          <span class="tag">Writing</span>
+          <span class="tag">Journalism</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- English -->
+    <div class="feat-card" onclick="openModal('images/english-carnival.webp','8th National English Carnival 2024','Participation certificate issued by Notre Dame English Club')">
+      <div class="star-badge">★ featured</div>
+      <div class="img-wrap">
+        <img src="images/english-carnival.webp" loading="lazy" decoding="async">
+      </div>
+      <div class="card-body">
+        <h3>8th National English Carnival 2024</h3>
+        <p class="issuer">Notre Dame English Club</p>
+        <div class="card-tags">
+          <span class="tag">English</span>
+          <span class="tag">Communication</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Robotics -->
+    <div class="feat-card" onclick="openModal('images/robotics.webp','DRMC National Science & Codeavour Carnival 2024','Robotics participation certificate')">
+      <div class="star-badge">★ featured</div>
+      <div class="img-wrap">
+        <img src="images/robotics.webp" loading="lazy" decoding="async">
+      </div>
+      <div class="card-body">
+        <h3>DRMC Science & Codeavour Carnival 2024</h3>
+        <p class="issuer">DRMC Science Club</p>
+        <div class="card-tags">
+          <span class="tag">Robotics</span>
+          <span class="tag">STEM</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ALL CERTS -->
+<div class="section">
+  <div class="section-head">
+    <h2>All Certificates</h2>
+    <span class="badge">03</span>
+  </div>
+
+  <div class="certs-grid">
+
+    <div class="cert-card" onclick="openModal('images/journalism.webp','Workshop on the Art of News Writing','IUB Journalism Club')">
+      <div class="img-wrap">
+        <img src="images/journalism.webp" loading="lazy" decoding="async">
+      </div>
+      <div class="card-body">
+        <h3>News Writing Workshop</h3>
+        <p class="issuer">Journalism</p>
+      </div>
+    </div>
+
+    <div class="cert-card" onclick="openModal('images/english-carnival.webp','8th National English Carnival 2024','Notre Dame English Club')">
+      <div class="img-wrap">
+        <img src="images/english-carnival.webp" loading="lazy" decoding="async">
+      </div>
+      <div class="card-body">
+        <h3>English Carnival 2024</h3>
+        <p class="issuer">Communication</p>
+      </div>
+    </div>
+
+    <div class="cert-card" onclick="openModal('images/robotics.webp','DRMC Science & Codeavour Carnival 2024','Science Fest')">
+      <div class="img-wrap">
+        <img src="images/robotics.webp" loading="lazy" decoding="async">
+      </div>
+      <div class="card-body">
+        <h3>Robotics Science Fest</h3>
+        <p class="issuer">STEM</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <p>All certificates are authentic and available upon request. &nbsp;·&nbsp; <a href="https://me-aftab.duckdns.org/">me-aftab.duckdns.org</a> &nbsp;·&nbsp; Secured &amp; Fast</p>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="handleBg(event)">
+  <div class="modal-box">
+    <div class="modal-img-wrap">
+      <img id="modal-img" src="" alt="Certificate" />
+    </div>
+    <div class="modal-bar">
+      <div class="modal-text">
+        <h3 id="modal-title"></h3>
+        <p id="modal-desc"></p>
+      </div>
+      <div class="modal-actions">
+        <a id="modal-open" href="#" target="_blank" rel="noopener" class="btn-open">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 11L11 1M11 1H5M11 1v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          open
+        </a>
+        <button class="btn-close" onclick="closeModal()" aria-label="Close">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const modal      = document.getElementById('modal');
+  const modalImg   = document.getElementById('modal-img');
+  const modalTitle = document.getElementById('modal-title');
+  const modalDesc  = document.getElementById('modal-desc');
+  const modalOpen  = document.getElementById('modal-open');
+
+  function openModal(src, title, desc) {
+    modalImg.src = src;
+    modalTitle.textContent = title;
+    modalDesc.textContent = desc;
+    modalOpen.href = src;
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function handleBg(e) { if (e.target === modal) closeModal(); }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // Stagger card animation delays
+  document.querySelectorAll('.feat-card, .cert-card').forEach((el, i) => {
+    el.style.animationDelay = `${i * 0.06 + 0.1}s`;
+    el.style.animationFillMode = 'both';
+    el.style.opacity = '0';
+  });
+</script>
+</body>
+</html>
