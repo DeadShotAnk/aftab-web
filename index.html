@@ -3,17 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aftab Hossain (DeadShotAnk) — Systems &amp; Edge Portfolio</title>
-  <meta name="description" content="Portfolio of Aftab Hossain (DeadShotAnk) — BSc CSE student at UIU, backend developer &amp; Oracle Cloud ARM infrastructure builder." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="styles.css" />
+  <title>Aftab Hossain (DeadShotAnk) — Portfolio</title>
+  <meta name="description" content="Dual-mode portfolio of Aftab Hossain (DeadShotAnk): User Friendly Mode & Unix Developer Mode." />
+  <link id="mode-gfonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" />
+  <link id="mode-fa" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link id="mode-css" rel="stylesheet" href="simple.css" />
+  <link rel="stylesheet" href="switcher.css" />
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <script>
+    (function(){
+      var m = 'simple';
+      try { var s = localStorage.getItem('aftab_site_mode'); if (s === 'dev' || s === 'simple') m = s; } catch(e) {}
+      document.documentElement.dataset.mode = m;
+      try { var t = localStorage.getItem('aftab_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch(e) {}
+      var isDev = m === 'dev';
+      document.getElementById('mode-css').href = isDev ? 'dev.css' : 'simple.css';
+      document.getElementById('mode-gfonts').disabled = isDev;
+      document.getElementById('mode-fa').disabled = isDev;
+    })();
+  </script>
 </head>
 <body>
-  <div class="ambient-grid" aria-hidden="true"></div>
+  <div id="app-root"></div>
+
+  <!-- Matrix Digital-Rain Transition & Forced 2s Mode Loading Screen -->
+  <div id="matrix-overlay" hidden role="status" aria-live="polite" aria-label="Loading interface mode">
+    <canvas id="matrix-canvas" aria-hidden="true"></canvas>
+    <div id="matrix-card" class="matrix-card" data-target="simple"></div>
+  </div>
+
+  <!-- Simple / User Friendly Mode Template -->
+  <template id="tpl-simple">
+<div class="ambient-grid" aria-hidden="true"></div>
   <div class="ambient-noise" aria-hidden="true"></div>
 
   <!-- Navigation -->
@@ -38,6 +59,10 @@
           <i class="fa-solid fa-magnifying-glass" style="font-size:0.7rem;"></i>
           <span class="cmd-text">Search</span>
           <span class="kbd">Ctrl K</span>
+        </button>
+
+                <button type="button" class="mode-switch-pill" data-switch-mode="dev" title="Switch to Developer Mode">
+          <span>&gt;_ Dev Mode</span>
         </button>
 
         <div id="contact-wrapper">
@@ -66,6 +91,7 @@
       <a href="#journey" class="nav-link">Journey</a>
       <a href="#about" class="nav-link">About</a>
       <a href="certificates.html" class="nav-link">Certificates</a>
+      <button type="button" class="mode-switch-pill" data-switch-mode="dev">&gt;_ Switch to Developer Mode</button>
     </div>
   </nav>
 
@@ -104,7 +130,7 @@
                 <i class="fab fa-github"></i><span>GitHub</span>
               </a>
               <span>/</span>
-              <a href="https://discord.gg/BZTs6M8p" target="_blank" rel="noopener">
+              <a href="https://discord.gg/ZGQ5tVJHNw" target="_blank" rel="noopener">
                 <i class="fab fa-discord"></i><span>Discord</span>
               </a>
               <span>/</span>
@@ -399,7 +425,7 @@
             <div>
               <h3 class="project-title" style="font-size:1.25rem;margin-bottom:16px;">Direct Channels</h3>
               <div class="channels-grid">
-                <a href="https://discord.gg/BZTs6M8p" target="_blank" rel="noopener" class="channel-tile">
+                <a href="https://discord.gg/ZGQ5tVJHNw" target="_blank" rel="noopener" class="channel-tile">
                   <div class="channel-left">
                     <i class="fab fa-discord"></i>
                     <div>
@@ -486,6 +512,434 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </template>
+
+  <!-- Developer Mode Template -->
+  <template id="tpl-dev">
+<header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#top" class="prompt-brand">deadshotank<span class="accent">@vnic-main</span>:~$</a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#work" class="nav-link">[work]</a>
+        <a href="#markitdown" class="nav-link">[lab]</a>
+        <a href="#journey" class="nav-link">[edu]</a>
+        <a href="#about" class="nav-link">[about]</a>
+        <a href="certificates.html" class="nav-link">[certs]</a>
+      </nav>
+
+      <div class="nav-controls">
+        <button id="cmd-trigger" type="button" class="ui-btn" title="Open terminal command prompt (Ctrl+K)">
+          <span>cmd</span>
+          <span aria-hidden="true">[^K]</span>
+        </button>
+
+        <button id="theme-toggle" type="button" class="ui-btn" title="Cycle color theme (auto, light, dark)">
+          theme: auto
+        </button>
+
+                <button type="button" class="ui-btn" data-switch-mode="simple" title="Switch to Simple Mode (User Friendly)">
+          [simple mode]
+        </button>
+
+        <div class="contact-anchor">
+          <button id="contact-btn" type="button" class="ui-btn primary" popovertarget="contact-pop">
+            contact
+          </button>
+          <div id="contact-pop" popover="auto" class="contact-popover" aria-label="Direct contact links">
+            <a href="mailto:mohammad.aftab1674@gmail.com" class="contact-pop-link">
+              <span>email</span>
+              <span>mohammad.aftab1674@gmail.com</span>
+            </a>
+            <a href="https://wa.me/8801340862641" target="_blank" rel="noopener" class="contact-pop-link">
+              <span>whatsapp</span>
+              <span>+880 1340-862641</span>
+            </a>
+            <a href="https://discord.gg/ZGQ5tVJHNw" target="_blank" rel="noopener" class="contact-pop-link">
+              <span>discord</span>
+              <span>invite -&gt;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <div class="man-bar" aria-hidden="true">
+      <span>DEADSHOTANK(1)</span>
+      <span>User Commands</span>
+      <span>DEADSHOTANK(1)</span>
+    </div>
+
+    <!-- Hero / NAME & SYNOPSIS -->
+    <section class="hero-section" aria-labelledby="hero-heading">
+      <div class="hero-grid">
+        <div>
+          <h2 class="man-heading">NAME</h2>
+          <p class="name-line">
+            <strong>Aftab Hossain</strong> (<strong>DeadShotAnk</strong>) — CS undergraduate, backend developer &amp; Linux host maintainer.
+          </p>
+
+          <h2 class="man-heading">SYNOPSIS</h2>
+          <h1 id="hero-heading" class="hero-title">
+            Backend tools &amp; <em>Oracle ARM</em> infrastructure.
+          </h1>
+
+          <p class="hero-body">
+            I study Computer Science at United International University and run self-hosted services on an Oracle Cloud ARM VM behind Nginx. Right now I am building a web interface for MarkItDown to convert documents into plain Markdown.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#markitdown" class="ui-btn primary">open markitdown lab -&gt;</a>
+            <a href="certificates.html" class="ui-btn">certificates (03)</a>
+            <a href="https://github.com/DeadShotAnk" target="_blank" rel="noopener" class="ui-btn">github</a>
+          </div>
+
+          <table class="kv-table" aria-label="Host and identity summary">
+            <tbody>
+              <tr>
+                <th scope="row">Host</th>
+                <td>vnic-main (Oracle Always-Free ARM64 / Ubuntu)</td>
+              </tr>
+              <tr>
+                <th scope="row">Proxy</th>
+                <td>Nginx + Let's Encrypt TLS (/vault/, upcoming /markitdown/)</td>
+              </tr>
+              <tr>
+                <th scope="row">Degree</th>
+                <td>BSc in CSE, United International University (Ongoing)</td>
+              </tr>
+              <tr>
+                <th scope="row">Mail</th>
+                <td><a href="mailto:mohammad.aftab1674@gmail.com">mohammad.aftab1674@gmail.com</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="portrait-frame">
+          <div class="portrait-head">
+            <span>fig.01</span>
+            <span>deadshotank</span>
+          </div>
+          <div class="portrait-canvas">
+            <img
+              src="assets/profile.webp"
+              alt="Portrait of Aftab Hossain"
+              width="747"
+              height="1024"
+              class="portrait-img"
+              decoding="async"
+            />
+          </div>
+          <figcaption class="portrait-cap">
+            <span>original · webp</span>
+            <span>747x1024</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Project Index -->
+    <section id="work" class="man-section reveal-block">
+      <h2 class="man-heading">
+        <span>PROJECTS</span>
+        <span class="meta">click row to expand</span>
+      </h2>
+
+      <div class="index-list">
+        <div class="index-row">
+          <details open>
+            <summary class="index-summary">
+              <span class="idx-num">01</span>
+              <span class="idx-name">MarkItDown Web</span>
+              <span class="idx-desc">Convert HTML, CSV, JSON, and office documents to Markdown.</span>
+              <span class="idx-stack">Python, Nginx</span>
+              <span class="idx-status">staging</span>
+              <span class="idx-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="index-detail">
+              <p>
+                Client-side HTML/CSV/JSON converter runs in the workbench below. Binary parsers for PDF, DOCX, and PPTX will connect to <code>POST /markitdown/api/convert</code> once the container is uploaded to the VM.
+              </p>
+              <div class="detail-links">
+                <a href="#markitdown">-&gt; open live workbench</a>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="index-row">
+          <details>
+            <summary class="index-summary">
+              <span class="idx-num">02</span>
+              <span class="idx-name">OCI ARM Host</span>
+              <span class="idx-desc">Always-Free Ubuntu VM serving Nginx TLS and Vaultwarden at /vault/.</span>
+              <span class="idx-stack">Ubuntu, Docker</span>
+              <span class="idx-status">live</span>
+              <span class="idx-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="index-detail">
+              <p>
+                Self-managed Oracle Cloud ARM instance (<code>vnic-main</code>) handling HTTP/2 TLS termination via Certbot, reverse-proxied Docker containers, and ARM capacity provisioning scripts.
+              </p>
+            </div>
+          </details>
+        </div>
+
+        <div class="index-row">
+          <details>
+            <summary class="index-summary">
+              <span class="idx-num">03</span>
+              <span class="idx-name">me-aftab.duckdns.org</span>
+              <span class="idx-desc">Static personal site and certificate archive without third-party build tools.</span>
+              <span class="idx-stack">HTML, CSS, JS</span>
+              <span class="idx-status">live</span>
+              <span class="idx-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="index-detail">
+              <p>
+                Served straight from <code>/var/www/html</code> over Nginx with self-hosted fonts, ordered-dither portrait, native view transitions, and zero runtime external dependencies.
+              </p>
+              <div class="detail-links">
+                <a href="certificates.html">-&gt; view certificates.html</a>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- MarkItDown Live Workbench -->
+    <section id="markitdown" class="man-section reveal-block">
+      <h2 class="man-heading">
+        <span>MARKITDOWN(1)</span>
+        <span class="meta">client sandbox active · /markitdown/ hook ready</span>
+      </h2>
+
+      <div class="workbench" role="region" aria-label="MarkItDown Live Workbench">
+        <div class="wb-bar">
+          <div class="wb-group" role="group" aria-label="Sample documents">
+            <button type="button" class="ui-btn active" data-lab-preset="invoice" data-name="invoice-oci.html" data-sample="&lt;h1&gt;Oracle ARM Host&lt;/h1&gt;&#10;&lt;p&gt;Host &lt;strong&gt;vnic-main&lt;/strong&gt; on &lt;code&gt;me-aftab.duckdns.org&lt;/code&gt;.&lt;/p&gt;&#10;&lt;table&gt;&lt;tr&gt;&lt;th&gt;Route&lt;/th&gt;&lt;th&gt;Target&lt;/th&gt;&lt;th&gt;State&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;/&lt;/td&gt;&lt;td&gt;/var/www/html&lt;/td&gt;&lt;td&gt;TLS&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;/vault/&lt;/td&gt;&lt;td&gt;:8080&lt;/td&gt;&lt;td&gt;Docker&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;/markitdown/&lt;/td&gt;&lt;td&gt;:8090&lt;/td&gt;&lt;td&gt;Staging&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;">invoice.html</button>
+            <button type="button" class="ui-btn" data-lab-preset="csv" data-name="benchmarks.csv" data-sample="Format,Parser,In_KB,Out_KB&#10;HTML,DOM,18.4,2.1&#10;CSV,Table,12.0,1.8&#10;PDF,MarkItDown,840.0,6.4">benchmarks.csv</button>
+            <button type="button" class="ui-btn" data-lab-preset="notes" data-name="notes.html" data-sample="&lt;h2&gt;Nginx Notes&lt;/h2&gt;&#10;&lt;ul&gt;&lt;li&gt;Set &lt;code&gt;client_max_body_size 25M;&lt;/code&gt; on uploads.&lt;/li&gt;&lt;li&gt;Self-host fonts with &lt;code&gt;font-display: swap&lt;/code&gt;.&lt;/li&gt;&lt;/ul&gt;&#10;&lt;blockquote&gt;Keep interfaces small and inspectable.&lt;/blockquote&gt;">notes.html</button>
+          </div>
+
+          <div class="wb-group" role="group" aria-label="Output controls">
+            <button type="button" class="ui-btn active" data-lab-view="raw">markdown</button>
+            <button type="button" class="ui-btn" data-lab-view="preview">preview</button>
+            <button type="button" id="lab-copy-btn" class="ui-btn">copy md</button>
+          </div>
+        </div>
+
+        <div class="wb-split">
+          <div class="wb-pane">
+            <div class="wb-pane-head">
+              <strong>INPUT</strong>
+              <span id="lab-source-name">invoice-oci.html</span>
+            </div>
+            <div id="lab-dropzone" class="wb-dropzone">
+              <span>Drop .html, .csv, .json, .txt (or .pdf/.docx once live)</span>
+              <label for="lab-file" class="ui-btn">browse</label>
+              <input id="lab-file" type="file" hidden accept=".html,.htm,.csv,.json,.txt,.md,.xml,.pdf,.docx,.pptx" />
+            </div>
+            <textarea id="lab-input" class="wb-textarea" spellcheck="false" aria-label="Input text or markup to convert to Markdown"></textarea>
+          </div>
+
+          <div class="wb-pane">
+            <div class="wb-pane-head">
+              <strong>OUTPUT</strong>
+              <span id="lab-stats">0 B -&gt; 0 B md</span>
+            </div>
+            <pre id="lab-output" class="wb-output"></pre>
+            <div id="lab-preview" class="wb-preview" hidden></div>
+          </div>
+        </div>
+
+        <details class="arch-details">
+          <summary>Nginx reverse-proxy snippet for /markitdown/</summary>
+          <pre>location /markitdown/ {
+    proxy_pass http://127.0.0.1:8090/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    client_max_body_size 25M;
+}</pre>
+        </details>
+
+        <div class="wb-foot">
+          <span>Browser parser runs locally for text/HTML/CSV/JSON.</span>
+          <span>Backend endpoint: POST /markitdown/api/convert</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section id="journey" class="man-section reveal-block">
+      <h2 class="man-heading">EDUCATION</h2>
+      <div class="edu-grid">
+        <div class="edu-box">
+          <span class="edu-years">2014 - 2023</span>
+          <span class="edu-school">MCPSC</span>
+          <span class="edu-deg">Secondary School Certificate (SSC)</span>
+        </div>
+        <div class="edu-box">
+          <span class="edu-years">2023 - 2025</span>
+          <span class="edu-school">MCPSC</span>
+          <span class="edu-deg">Higher Secondary Certificate (HSC)</span>
+        </div>
+        <div class="edu-box">
+          <span class="edu-years">Ongoing</span>
+          <span class="edu-school">United International University</span>
+          <span class="edu-deg">BSc in Computer Science &amp; Engineering</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Direct Channels (Box Layout with Retro Pixel Icons) -->
+    <section id="about" class="man-section reveal-block">
+      <h2 class="man-heading">
+        <span>CHANNELS</span>
+        <span class="meta">direct links &amp; archive</span>
+      </h2>
+
+      <div class="channels-panel">
+        <h3 class="channels-title">Direct Channels</h3>
+
+        <div class="channels-grid">
+          <a href="https://discord.gg/ZGQ5tVJHNw" target="_blank" rel="noopener" class="channel-box">
+            <span class="channel-left">
+              <svg class="channel-icon" viewBox="0 0 22 22" shape-rendering="crispEdges" aria-hidden="true">
+                <path fill="#1a162d" d="M5 0h12v1h-12zM3 1h2v1h-2zM17 1h2v1h-2zM2 2h1v1h-1zM19 2h1v1h-1zM1 3h1v1h-1zM20 3h1v1h-1zM1 4h1v1h-1zM20 4h1v1h-1zM0 5h1v12h-1zM21 5h1v12h-1zM1 17h1v2h-1zM20 17h1v2h-1zM2 19h1v1h-1zM19 19h1v1h-1zM3 20h2v1h-2zM17 20h2v1h-2zM5 21h12v1h-12z"/>
+                <path fill="#5865f2" d="M8 3h12v1h-12zM5 4h15v1h-15zM4 5h2v1h-2zM9 5h4v1h-4zM16 5h5v1h-5zM3 6h2v1h-2zM7 6h1v1h-1zM14 6h1v1h-1zM17 6h4v1h-4zM1 7h4v1h-4zM17 7h4v1h-4zM1 8h3v2h-3zM18 8h3v2h-3zM1 10h2v4h-2zM7 10h2v1h-2zM13 10h2v1h-2zM19 10h2v4h-2zM6 11h4v1h-4zM12 11h4v1h-4zM7 12h2v1h-2zM13 12h2v1h-2zM18 13h3v1h-3zM1 14h3v1h-3zM5 14h2v1h-2zM15 14h2v1h-2zM18 14h3v1h-3zM1 15h4v2h-4zM6 15h2v1h-2zM13 15h3v1h-3zM18 15h3v2h-3zM6 16h9v1h-9zM16 16h5v1h-5zM2 17h18v2h-18zM3 19h16v1h-16zM5 20h12v1h-12z"/>
+                <path fill="#9eb4ff" d="M5 1h12v1h-12zM3 2h16v1h-16zM2 3h6v1h-6zM2 4h3v1h-3zM1 5h3v1h-3zM6 5h1v1h-1zM8 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM1 6h2v1h-2zM4 8h1v1h-1zM17 8h1v1h-1zM3 10h1v1h-1zM18 10h1v1h-1zM3 13h1v1h-1zM4 14h1v1h-1zM17 14h1v1h-1zM5 15h1v1h-1zM8 15h5v1h-5zM16 15h2v1h-2zM5 16h1v1h-1zM15 16h1v1h-1z"/>
+                <path fill="#ffffff" d="M7 5h1v1h-1zM14 5h1v1h-1zM5 6h2v1h-2zM8 6h6v1h-6zM15 6h2v1h-2zM5 7h12v2h-12zM4 9h14v1h-14zM4 10h3v1h-3zM9 10h4v1h-4zM15 10h3v1h-3zM3 11h3v1h-3zM10 11h2v1h-2zM16 11h3v1h-3zM3 12h4v1h-4zM9 12h4v1h-4zM15 12h4v1h-4zM4 13h14v1h-14zM7 14h8v1h-8z"/>
+              </svg>
+              <span class="channel-meta">
+                <span class="channel-name" style="display:block;">Discord</span>
+                <span class="channel-handle">Community Server</span>
+              </span>
+            </span>
+            <svg class="channel-ext" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="currentColor" d="M4 1h8v1h-8zM10 2h2v1h-2zM9 3h3v1h-3zM8 4h2v1h-2zM11 4h1v4h-1zM7 5h2v1h-2zM6 6h2v1h-2zM5 7h2v1h-2zM4 8h2v1h-2zM3 9h2v1h-2z"/>
+            </svg>
+          </a>
+
+          <a href="https://www.instagram.com/maybe.aftab/" target="_blank" rel="noopener" class="channel-box">
+            <span class="channel-left">
+              <svg class="channel-icon" viewBox="0 0 21 21" shape-rendering="crispEdges" aria-hidden="true">
+                <path fill="currentColor" d="M2 0h17v1h-17zM1 1h2v1h-2zM4 1h1v1h-1zM6 1h1v1h-1zM19 1h1v1h-1zM0 2h1v17h-1zM2 2h1v5h-1zM4 2h1v5h-1zM6 2h1v5h-1zM15 2h2v1h-2zM20 2h1v17h-1zM14 3h1v2h-1zM17 3h1v2h-1zM15 5h2v1h-2zM8 6h5v1h-5zM1 7h7v1h-7zM13 7h8v1h-8zM2 8h3v1h-3zM6 8h1v1h-1zM9 8h3v1h-3zM14 8h1v1h-1zM5 9h1v5h-1zM8 9h5v1h-5zM15 9h1v5h-1zM7 10h3v1h-3zM12 10h2v2h-2zM7 11h4v1h-4zM7 12h7v1h-7zM8 13h5v1h-5zM6 14h1v1h-1zM9 14h3v1h-3zM14 14h1v1h-1zM7 15h1v1h-1zM13 15h1v1h-1zM8 16h5v1h-5zM1 19h1v1h-1zM19 19h1v1h-1zM2 20h17v1h-17z"/>
+              </svg>
+              <span class="channel-meta">
+                <span class="channel-name" style="display:block;">Instagram</span>
+                <span class="channel-handle">@maybe.aftab</span>
+              </span>
+            </span>
+            <svg class="channel-ext" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="currentColor" d="M4 1h8v1h-8zM10 2h2v1h-2zM9 3h3v1h-3zM8 4h2v1h-2zM11 4h1v4h-1zM7 5h2v1h-2zM6 6h2v1h-2zM5 7h2v1h-2zM4 8h2v1h-2zM3 9h2v1h-2z"/>
+            </svg>
+          </a>
+
+          <a href="https://www.facebook.com/maybe.aftab" target="_blank" rel="noopener" class="channel-box">
+            <span class="channel-left">
+              <svg class="channel-icon" viewBox="0 0 21 21" shape-rendering="crispEdges" aria-hidden="true">
+                <path fill="currentColor" d="M2 0h17v1h-17zM1 1h1v1h-1zM19 1h1v1h-1zM0 2h1v17h-1zM20 2h1v17h-1zM12 3h6v1h-6zM11 4h7v1h-7zM10 5h4v1h-4zM10 6h3v1h-3zM9 7h9v2h-9zM10 9h3v11h-3zM1 19h1v1h-1zM19 19h1v1h-1zM2 20h17v1h-17z"/>
+              </svg>
+              <span class="channel-meta">
+                <span class="channel-name" style="display:block;">Facebook</span>
+                <span class="channel-handle">maybe.aftab</span>
+              </span>
+            </span>
+            <svg class="channel-ext" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="currentColor" d="M4 1h8v1h-8zM10 2h2v1h-2zM9 3h3v1h-3zM8 4h2v1h-2zM11 4h1v4h-1zM7 5h2v1h-2zM6 6h2v1h-2zM5 7h2v1h-2zM4 8h2v1h-2zM3 9h2v1h-2z"/>
+            </svg>
+          </a>
+
+          <a href="https://wa.me/8801340862641" target="_blank" rel="noopener" class="channel-box">
+            <span class="channel-left">
+              <svg class="channel-icon" viewBox="0 0 21 21" shape-rendering="crispEdges" aria-hidden="true">
+                <path fill="currentColor" d="M7 0h7v1h-7zM5 1h2v1h-2zM14 1h2v1h-2zM4 2h1v1h-1zM16 2h1v1h-1zM3 3h1v1h-1zM17 3h1v1h-1zM2 4h1v1h-1zM6 4h3v1h-3zM18 4h1v1h-1zM1 5h1v2h-1zM5 5h5v1h-5zM19 5h1v2h-1zM5 6h4v1h-4zM0 7h1v5h-1zM6 7h3v1h-3zM20 7h1v5h-1zM7 8h3v1h-3zM8 9h3v1h-3zM9 10h3v1h-3zM15 10h2v1h-2zM10 11h7v1h-7zM1 12h1v2h-1zM11 12h5v1h-5zM19 12h1v2h-1zM12 13h3v1h-3zM2 14h1v1h-1zM18 14h1v1h-1zM3 15h1v1h-1zM17 15h1v1h-1zM4 16h1v1h-1zM16 16h1v1h-1zM3 17h2v1h-2zM16 17h1v1h-1zM2 18h4v1h-4zM14 18h2v1h-2zM2 19h3v1h-3zM7 19h7v1h-7z"/>
+              </svg>
+              <span class="channel-meta">
+                <span class="channel-name" style="display:block;">WhatsApp</span>
+                <span class="channel-handle">Direct Chat</span>
+              </span>
+            </span>
+            <svg class="channel-ext" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="currentColor" d="M4 1h8v1h-8zM10 2h2v1h-2zM9 3h3v1h-3zM8 4h2v1h-2zM11 4h1v4h-1zM7 5h2v1h-2zM6 6h2v1h-2zM5 7h2v1h-2zM4 8h2v1h-2zM3 9h2v1h-2z"/>
+            </svg>
+          </a>
+
+          <a href="https://github.com/DeadShotAnk" target="_blank" rel="noopener" class="channel-box">
+            <span class="channel-left">
+              <svg class="channel-icon" viewBox="0 0 21 21" shape-rendering="crispEdges" aria-hidden="true">
+                <path fill="currentColor" d="M6 0h9v1h-9zM4 1h2v1h-2zM15 1h2v1h-2zM3 2h1v1h-1zM17 2h1v1h-1zM2 3h1v2h-1zM5 3h2v1h-2zM14 3h2v1h-2zM18 3h1v2h-1zM5 4h3v1h-3zM13 4h3v1h-3zM1 5h1v5h-1zM5 5h11v1h-11zM19 5h1v5h-1zM4 6h13v3h-13zM5 9h11v1h-11zM2 10h1v2h-1zM6 10h9v1h-9zM18 10h1v2h-1zM8 11h5v1h-5zM3 12h1v1h-1zM6 12h2v1h-2zM9 12h3v6h-3zM17 12h1v1h-1zM4 13h1v1h-1zM6 13h1v5h-1zM16 13h1v1h-1zM5 14h1v1h-1zM15 14h1v1h-1zM14 15h1v3h-1zM7 18h7v1h-7z"/>
+              </svg>
+              <span class="channel-meta">
+                <span class="channel-name" style="display:block;">GitHub</span>
+                <span class="channel-handle">DeadShotAnk</span>
+              </span>
+            </span>
+            <svg class="channel-ext" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="currentColor" d="M4 1h8v1h-8zM10 2h2v1h-2zM9 3h3v1h-3zM8 4h2v1h-2zM11 4h1v4h-1zM7 5h2v1h-2zM6 6h2v1h-2zM5 7h2v1h-2zM4 8h2v1h-2zM3 9h2v1h-2z"/>
+            </svg>
+          </a>
+
+          <a href="mailto:mohammad.aftab1674@gmail.com" class="channel-box">
+            <span class="channel-left">
+              <svg class="channel-icon" viewBox="0 0 21 21" shape-rendering="crispEdges" aria-hidden="true">
+                <path fill="currentColor" d="M1 2h19v1h-19zM0 3h1v15h-1zM20 3h1v15h-1zM2 4h2v1h-2zM17 4h2v1h-2zM3 5h2v1h-2zM16 5h2v1h-2zM4 6h2v1h-2zM15 6h2v1h-2zM5 7h2v1h-2zM14 7h2v1h-2zM6 8h2v1h-2zM13 8h2v1h-2zM7 9h2v1h-2zM12 9h2v1h-2zM8 10h2v1h-2zM11 10h2v1h-2zM9 11h3v1h-3zM1 18h19v1h-19z"/>
+              </svg>
+              <span class="channel-meta">
+                <span class="channel-name" style="display:block;">Email</span>
+                <span class="channel-handle">mohammad.aftab1674@gmail.com</span>
+              </span>
+            </span>
+            <svg class="channel-ext" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="currentColor" d="M4 1h8v1h-8zM10 2h2v1h-2zM9 3h3v1h-3zM8 4h2v1h-2zM11 4h1v4h-1zM7 5h2v1h-2zM6 6h2v1h-2zM5 7h2v1h-2zM4 8h2v1h-2zM3 9h2v1h-2z"/>
+            </svg>
+          </a>
+        </div>
+
+        <a href="certificates.html" class="cert-banner">
+          <span class="channel-left">
+            <svg class="channel-icon" viewBox="0 0 21 21" style="color:var(--accent);" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="currentColor" d="M6 0h9v1h-9zM4 1h2v1h-2zM15 1h2v1h-2zM3 2h1v1h-1zM8 2h5v1h-5zM17 2h1v1h-1zM2 3h1v4h-1zM7 3h7v1h-7zM18 3h1v4h-1zM6 4h9v2h-9zM7 6h7v1h-7zM3 7h1v1h-1zM8 7h5v1h-5zM17 7h1v1h-1zM4 8h2v1h-2zM15 8h2v1h-2zM6 9h9v1h-9zM6 10h1v2h-1zM14 10h1v2h-1zM5 12h1v6h-1zM15 12h1v6h-1zM10 13h1v1h-1zM9 14h3v1h-3zM8 15h2v1h-2zM11 15h2v1h-2zM7 16h2v1h-2zM12 16h2v1h-2zM6 17h1v1h-1zM14 17h1v1h-1z"/>
+            </svg>
+            <span class="channel-meta">
+              <span class="channel-name" style="display:block;">Verified Certificates Archive</span>
+              <span class="channel-handle">03 credentials · STEM, Journalism &amp; English</span>
+            </span>
+          </span>
+          <span class="cert-banner-action">Explore -&gt;</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <div class="footer-grid">
+      <div class="kbd-hints">
+        <span><span class="kbd">ctrl+k</span> command prompt</span>
+        <span><span class="kbd">t</span> toggle theme</span>
+        <span>© 2026 me-aftab.duckdns.org</span>
+      </div>
+      <div id="vm-status" class="vm-status" hidden></div>
+    </div>
+  </footer>
+
+  <!-- Terminal Command Prompt (<dialog>) -->
+  <dialog id="cmd-dialog" aria-label="Terminal command prompt">
+    <div class="cmd-head">
+      <label for="cmd-input" class="cmd-prompt-label">deadshotank@vnic-main:~$</label>
+      <input id="cmd-input" class="cmd-input" type="text" placeholder="type command or filter..." autocomplete="off" />
+      <button id="cmd-close" type="button" class="ui-btn">[esc]</button>
+    </div>
+    <div id="cmd-results" class="cmd-results" role="listbox" aria-label="Available commands"></div>
+  </dialog>
+
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+  </template>
 
   <script src="scripts.js"></script>
 </body>

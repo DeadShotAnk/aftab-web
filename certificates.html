@@ -3,17 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Certificates &amp; Achievements — Aftab Hossain</title>
-  <meta name="description" content="Verified portfolio of certificates and achievements by Aftab Hossain (DeadShotAnk)." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="styles.css" />
+  <title>Certificates — Aftab Hossain (DeadShotAnk)</title>
+  <meta name="description" content="Verified certificates and achievements of Aftab Hossain (DeadShotAnk)." />
+  <link id="mode-gfonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" />
+  <link id="mode-fa" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link id="mode-css" rel="stylesheet" href="simple.css" />
+  <link rel="stylesheet" href="switcher.css" />
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <script>
+    (function(){
+      var m = 'simple';
+      try { var s = localStorage.getItem('aftab_site_mode'); if (s === 'dev' || s === 'simple') m = s; } catch(e) {}
+      document.documentElement.dataset.mode = m;
+      try { var t = localStorage.getItem('aftab_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch(e) {}
+      var isDev = m === 'dev';
+      document.getElementById('mode-css').href = isDev ? 'dev.css' : 'simple.css';
+      document.getElementById('mode-gfonts').disabled = isDev;
+      document.getElementById('mode-fa').disabled = isDev;
+    })();
+  </script>
 </head>
 <body>
-  <div class="ambient-grid" aria-hidden="true"></div>
+  <div id="app-root"></div>
+
+  <!-- Matrix Digital-Rain Transition & Forced 2s Mode Loading Screen -->
+  <div id="matrix-overlay" hidden role="status" aria-live="polite" aria-label="Loading interface mode">
+    <canvas id="matrix-canvas" aria-hidden="true"></canvas>
+    <div id="matrix-card" class="matrix-card" data-target="simple"></div>
+  </div>
+
+  <!-- Simple / User Friendly Mode Template -->
+  <template id="tpl-simple">
+<div class="ambient-grid" aria-hidden="true"></div>
   <div class="ambient-noise" aria-hidden="true"></div>
 
   <!-- Navigation -->
@@ -38,6 +59,10 @@
           <i class="fa-solid fa-magnifying-glass" style="font-size:0.7rem;"></i>
           <span class="cmd-text">Search</span>
           <span class="kbd">Ctrl K</span>
+        </button>
+
+                <button type="button" class="mode-switch-pill" data-switch-mode="dev" title="Switch to Developer Mode">
+          <span>&gt;_ Dev Mode</span>
         </button>
 
         <div id="contact-wrapper">
@@ -66,6 +91,7 @@
       <a href="index.html#journey" class="nav-link">Journey</a>
       <a href="index.html#about" class="nav-link">About</a>
       <a href="certificates.html" class="nav-link active">Certificates</a>
+      <button type="button" class="mode-switch-pill" data-switch-mode="dev">&gt;_ Switch to Developer Mode</button>
     </div>
   </nav>
 
@@ -223,6 +249,210 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </template>
+
+  <!-- Developer Mode Template -->
+  <template id="tpl-dev">
+<header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="index.html" class="prompt-brand">deadshotank<span class="accent">@vnic-main</span>:~$</a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html#work" class="nav-link">[work]</a>
+        <a href="index.html#markitdown" class="nav-link">[lab]</a>
+        <a href="index.html#journey" class="nav-link">[edu]</a>
+        <a href="index.html#about" class="nav-link">[about]</a>
+        <a href="certificates.html" class="nav-link active">[certs]</a>
+      </nav>
+
+      <div class="nav-controls">
+        <button id="cmd-trigger" type="button" class="ui-btn" title="Open terminal command prompt (Ctrl+K)">
+          <span>cmd</span>
+          <span aria-hidden="true">[^K]</span>
+        </button>
+
+        <button id="theme-toggle" type="button" class="ui-btn" title="Cycle color theme (auto, light, dark)">
+          theme: auto
+        </button>
+
+                <button type="button" class="ui-btn" data-switch-mode="simple" title="Switch to Simple Mode (User Friendly)">
+          [simple mode]
+        </button>
+
+        <div class="contact-anchor">
+          <button id="contact-btn" type="button" class="ui-btn primary" popovertarget="contact-pop">
+            contact
+          </button>
+          <div id="contact-pop" popover="auto" class="contact-popover" aria-label="Direct contact links">
+            <a href="mailto:mohammad.aftab1674@gmail.com" class="contact-pop-link">
+              <span>email</span>
+              <span>mohammad.aftab1674@gmail.com</span>
+            </a>
+            <a href="https://wa.me/8801340862641" target="_blank" rel="noopener" class="contact-pop-link">
+              <span>whatsapp</span>
+              <span>+880 1340-862641</span>
+            </a>
+            <a href="https://discord.gg/ZGQ5tVJHNw" target="_blank" rel="noopener" class="contact-pop-link">
+              <span>discord</span>
+              <span>invite -&gt;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="man-bar" aria-hidden="true">
+      <span>CERTIFICATES(1)</span>
+      <span>Verified Records</span>
+      <span>CERTIFICATES(1)</span>
+    </div>
+
+    <section class="hero-section">
+      <h2 class="man-heading">CREDENTIALS</h2>
+      <h1 class="hero-title" style="max-width:22ch;">
+        Certificates &amp; <em>competition</em> records.
+      </h1>
+      <p class="hero-body">
+        Three participation certificates verified for Aftab Hossain across STEM robotics, news writing, and national English events.
+      </p>
+
+      <table class="kv-table" aria-label="Archive summary">
+        <tbody>
+          <tr>
+            <th scope="row">Records</th>
+            <td>03 verified certificates</td>
+          </tr>
+          <tr>
+            <th scope="row">Issuers</th>
+            <td>IUB Journalism Club, Notre Dame English Club, DRMC Science Club</td>
+          </tr>
+          <tr>
+            <th scope="row">Index</th>
+            <td><a href="index.html">&lt;- return to deadshotank(1)</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="man-section">
+      <h2 class="man-heading">
+        <span>ARCHIVE</span>
+        <span class="meta">select any record to inspect</span>
+      </h2>
+
+      <div class="cert-filter-bar">
+        <div class="wb-group" role="group" aria-label="Filter certificates">
+          <button type="button" class="ui-btn active" data-cert-filter="all">all (03)</button>
+          <button type="button" class="ui-btn" data-cert-filter="stem">stem</button>
+          <button type="button" class="ui-btn" data-cert-filter="writing">writing</button>
+          <button type="button" class="ui-btn" data-cert-filter="communication">communication</button>
+        </div>
+
+        <a href="index.html" class="ui-btn">&lt;- back</a>
+      </div>
+
+      <div class="cert-grid">
+        <button
+          type="button"
+          class="cert-entry"
+          data-category="writing"
+          data-src="images/journalism.webp"
+          data-title="Workshop on the Art of News Writing"
+          data-desc="Participation certificate issued by IUB Journalism Club"
+        >
+          <div class="cert-frame">
+            <img src="images/journalism.webp" alt="Workshop on the Art of News Writing certificate" width="1800" height="1350" loading="lazy" decoding="async" />
+          </div>
+          <div class="cert-meta">
+            <span class="cert-cat">[writing / journalism]</span>
+            <h3>Workshop on the Art of News Writing</h3>
+            <p>IUB Journalism Club</p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="cert-entry"
+          data-category="communication"
+          data-src="images/english-carnival.webp"
+          data-title="8th National English Carnival 2024"
+          data-desc="Participation certificate issued by Notre Dame English Club"
+        >
+          <div class="cert-frame">
+            <img src="images/english-carnival.webp" alt="8th National English Carnival 2024 certificate" width="1800" height="1350" loading="lazy" decoding="async" />
+          </div>
+          <div class="cert-meta">
+            <span class="cert-cat">[communication / english]</span>
+            <h3>8th National English Carnival 2024</h3>
+            <p>Notre Dame English Club</p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="cert-entry"
+          data-category="stem"
+          data-src="images/robotics.webp"
+          data-title="DRMC Science &amp; Codeavour Carnival 2024"
+          data-desc="Robotics participation certificate issued by DRMC Science Club"
+        >
+          <div class="cert-frame">
+            <img src="images/robotics.webp" alt="DRMC Science and Codeavour Carnival 2024 certificate" width="1800" height="1350" loading="lazy" decoding="async" />
+          </div>
+          <div class="cert-meta">
+            <span class="cert-cat">[stem / robotics]</span>
+            <h3>DRMC Science &amp; Codeavour Carnival 2024</h3>
+            <p>DRMC Science Club</p>
+          </div>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <div class="footer-grid">
+      <div class="kbd-hints">
+        <span><span class="kbd">ctrl+k</span> command prompt</span>
+        <span><span class="kbd">t</span> toggle theme</span>
+        <span>© 2026 me-aftab.duckdns.org</span>
+      </div>
+      <div id="vm-status" class="vm-status" hidden></div>
+    </div>
+  </footer>
+
+  <!-- Certificate Lightbox (<dialog>) -->
+  <dialog id="cert-dialog" class="cert-dialog" aria-label="Certificate preview">
+    <div class="cert-modal-img-wrap">
+      <img id="modal-img" src="" alt="Certificate preview" />
+    </div>
+    <div class="cert-modal-bar">
+      <div>
+        <strong id="modal-title" style="display:block;font-size:0.9rem;"></strong>
+        <span id="modal-desc" style="font-size:0.75rem;color:var(--ink-muted);"></span>
+      </div>
+      <div class="wb-group">
+        <button id="modal-prev-btn" type="button" class="ui-btn" aria-label="Previous certificate">&lt;-</button>
+        <button id="modal-next-btn" type="button" class="ui-btn" aria-label="Next certificate">-&gt;</button>
+        <a id="modal-open" href="#" target="_blank" rel="noopener" class="ui-btn">open file</a>
+        <button id="modal-close-btn" type="button" class="ui-btn">[esc]</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Terminal Command Prompt (<dialog>) -->
+  <dialog id="cmd-dialog" aria-label="Terminal command prompt">
+    <div class="cmd-head">
+      <label for="cmd-input" class="cmd-prompt-label">deadshotank@vnic-main:~$</label>
+      <input id="cmd-input" class="cmd-input" type="text" placeholder="type command or filter..." autocomplete="off" />
+      <button id="cmd-close" type="button" class="ui-btn">[esc]</button>
+    </div>
+    <div id="cmd-results" class="cmd-results" role="listbox" aria-label="Available commands"></div>
+  </dialog>
+
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+  </template>
 
   <script src="scripts.js"></script>
 </body>

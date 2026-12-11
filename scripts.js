@@ -1,805 +1,770 @@
-/* ==========================================================================
-   Aftab.dev — Interactive Runtime (index.html + certificates.html)
-   ========================================================================== */
-
-(function () {
+(() => {
   'use strict';
 
-  // ── Toast Helper ──────────────────────────────────────────────────────────
-  const toastEl = document.getElementById('toast');
-  let toastTimer = null;
+  const doc = document;
+  const root = doc.documentElement;
+  const $ = (s, r = doc) => r.querySelector(s);
+  const $$ = (s, r = doc) => [...r.querySelectorAll(s)];
 
-  function showToast(msg) {
-    if (!toastEl) return;
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
-  }
+  const appRoot = $('#app-root');
+  const overlay = $('#matrix-overlay');
+  const canvas = $('#matrix-canvas');
+  const card = $('#matrix-card');
+  const modeCss = $('#mode-css');
+  const gfontsLink = $('#mode-gfonts');
+  const faLink = $('#mode-fa');
 
-  // ── Sticky Navbar & Mobile Menu ───────────────────────────────────────────
-  const nav = document.querySelector('.site-nav');
-  if (nav) {
-    const syncNav = () => nav.classList.toggle('scrolled', window.scrollY > 24);
-    window.addEventListener('scroll', syncNav, { passive: true });
-    syncNav();
-  }
+  let activeMode = root.dataset.mode === 'dev' ? 'dev' : 'simple';
+  let modeAbort = null;
+  let isTransitioning = false;
 
-  const mobileBtn = document.getElementById('mobile-menu-btn');
-  const mobileDrawer = document.getElementById('mobile-drawer');
-  if (mobileBtn && mobileDrawer) {
-    mobileBtn.addEventListener('click', () => {
-      const open = mobileDrawer.classList.toggle('open');
-      mobileBtn.setAttribute('aria-expanded', String(open));
-    });
-    mobileDrawer.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        mobileDrawer.classList.remove('open');
-        mobileBtn.setAttribute('aria-expanded', 'false');
-      });
-    });
-  }
+  // ── Shared Utilities ──────────────────────────────────────────────────────
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  // ── Spotlight Pointer Tracking on .bento-card ─────────────────────────────
-  document.querySelectorAll('.bento-card').forEach((card) => {
-    card.addEventListener('pointermove', (e) => {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
-    });
-  });
-
-  // ── Signature Morphing Contact Pill ───────────────────────────────────────
-  const contactWrapper = document.getElementById('contact-wrapper');
-  const mainContactBtn = document.getElementById('main-contact-btn');
-  let revertTimer = null;
-
-  function collapseContact() {
-    if (!contactWrapper || !mainContactBtn) return;
-    contactWrapper.classList.remove('expanded');
-    mainContactBtn.setAttribute('aria-expanded', 'false');
-    clearTimeout(revertTimer);
-  }
-
-  function expandContact(e) {
-    if (!contactWrapper || !mainContactBtn) return;
-    e.preventDefault();
-    e.stopPropagation();
-    contactWrapper.classList.add('expanded');
-    mainContactBtn.setAttribute('aria-expanded', 'true');
-    clearTimeout(revertTimer);
-    revertTimer = setTimeout(collapseContact, 6000);
-  }
-
-  if (contactWrapper && mainContactBtn) {
-    mainContactBtn.addEventListener('click', expandContact);
-    document.addEventListener('click', (e) => {
-      if (!contactWrapper.contains(e.target)) collapseContact();
-    });
-  }
-
-  // ── Timeline Intersection Reveal ──────────────────────────────────────────
-  const timelineCards = document.querySelectorAll('.timeline-card');
-  if (timelineCards.length > 0 && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('reveal');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-    timelineCards.forEach((el, idx) => {
-      el.style.transitionDelay = `${idx * 90}ms`;
-      observer.observe(el);
-    });
-  } else {
-    timelineCards.forEach((el) => el.classList.add('reveal'));
-  }
-
-  // ── MarkItDown Interactive Live Lab ───────────────────────────────────────
-  const labInput = document.getElementById('lab-input');
-  const labOutput = document.getElementById('lab-output');
-  const labPreview = document.getElementById('lab-preview');
-  const labDropZone = document.getElementById('lab-dropzone');
-  const labFileInput = document.getElementById('lab-file');
-  const labStats = document.getElementById('lab-stats');
-  const labSourceName = document.getElementById('lab-source-name');
-  const labCopyBtn = document.getElementById('lab-copy-btn');
-  const labArchBtn = document.getElementById('lab-arch-btn');
-  const labArchDrawer = document.getElementById('lab-arch-drawer');
-  const labModeTabs = document.querySelectorAll('[data-lab-view]');
-  const labPresetBtns = document.querySelectorAll('[data-lab-preset]');
-
-  const PRESETS = {
-    invoice: {
-      name: 'invoice-oci-sample.html',
-      raw: `<h1>Cloud Infrastructure Summary</h1>
-<p>Prepared for <strong>Aftab Hossain</strong> (<code>vnic-main</code>) — Oracle Cloud Always-Free ARM.</p>
-<table>
-  <thead>
-    <tr><th>Service</th><th>Route</th><th>Status</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Portfolio</td><td>/</td><td>TLS 1.3 Active</td></tr>
-    <tr><td>Vaultwarden</td><td>/vault/</td><td>Docker :8080</td></tr>
-    <tr><td>MarkItDown</td><td>/markitdown/</td><td>Staging Hook Ready</td></tr>
-  </tbody>
-</table>
-<ul>
-  <li>4x Ampere Altra ARM64 cores · Ubuntu LTS</li>
-  <li>Automated Let's Encrypt renewal via Certbot</li>
-</ul>`
-    },
-    csv: {
-      name: 'benchmarks.csv',
-      raw: `Component,Engine,Payload_KB,Markdown_KB,Latency_ms
-HTML Parser,Client DOM,18.4,2.1,3
-CSV Matrix,Table Emitter,12.0,1.8,2
-PDF / DOCX,MarkItDown Server,840.0,6.4,190`
-    },
-    notes: {
-      name: 'cse-lecture-notes.html',
-      raw: `<h2>Systems Architecture Notes</h2>
-<p>Reverse proxies decouple public TLS termination from internal application containers.</p>
-<ul>
-  <li><strong>Rate limiting:</strong> Enforce <code>client_max_body_size 25M;</code> on file conversion routes.</li>
-  <li><strong>Isolation:</strong> Run MarkItDown workers inside an unprivileged container with read-only rootfs.</li>
-</ul>
-<blockquote>"Simple infrastructure scales further than clever complexity."</blockquote>`
+  const showToast = (msg) => {
+    const el = $('#toast', appRoot);
+    if (!el) return;
+    el.textContent = msg;
+    if ('hidden' in el && el.classList.contains('toast') && activeMode === 'dev') {
+      el.hidden = false;
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.hidden = true; }, 2200);
+    } else {
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2400);
     }
   };
 
-  let currentMarkdown = '';
-  let currentView = 'raw';
+  const copyText = (txt, msg) => {
+    if (!txt || !navigator.clipboard) return;
+    navigator.clipboard.writeText(txt).then(() => showToast(msg)).catch(() => {});
+  };
 
-  function escapeHtml(str) {
-    return str
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+  // ── Shared MarkItDown Engine ──────────────────────────────────────────────
+  const mdTable = (rows) => {
+    if (!rows.length) return '';
+    const r = (a) => `| ${a.map((c) => c.replace(/\|/g, '\\|')).join(' | ')} |`;
+    return [r(rows[0]), r(rows[0].map(() => '---')), ...rows.slice(1).map(r)].join('\n');
+  };
 
-  function convertCsvToMarkdown(csvText) {
-    const lines = csvText
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter(Boolean);
-    if (lines.length === 0) return '';
-
-    const parseRow = (line) => {
+  const csvToMd = (txt) => mdTable(
+    txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((line) => {
       const cells = [];
-      let cur = '';
-      let inQuotes = false;
+      let cur = '', q = false;
       for (let i = 0; i < line.length; i++) {
         const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            cur += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (ch === ',' && !inQuotes) {
-          cells.push(cur.trim());
-          cur = '';
-        } else {
-          cur += ch;
-        }
+        if (ch === '"') (q && line[i + 1] === '"') ? (cur += '"', i++) : (q = !q);
+        else if (ch === ',' && !q) (cells.push(cur.trim()), cur = '');
+        else cur += ch;
       }
-      cells.push(cur.trim());
-      return cells;
+      return [...cells, cur.trim()];
+    })
+  );
+
+  const WRAP = { strong: '**', b: '**', em: '*', i: '*' };
+  const nodeToMd = (n) => {
+    if (n.nodeType === 3) return n.textContent.replace(/\s+/g, ' ');
+    if (n.nodeType !== 1) return '';
+    const t = n.tagName.toLowerCase();
+    if (t === 'script' || t === 'style') return '';
+    if (t === 'br') return '\n';
+    if (t === 'code') return `\`${n.textContent.trim()}\``;
+    if (t === 'pre') return `\`\`\`\n${n.textContent.trim()}\n\`\`\`\n\n`;
+    if (t === 'table') return mdTable([...n.querySelectorAll('tr')].map((tr) => [...tr.children].map((td) => td.textContent.trim()))) + '\n\n';
+    if (t === 'ul' || t === 'ol') return `${[...n.children].map((li, i) => `${t === 'ol' ? `${i + 1}.` : '-'} ${nodeToMd(li).trim()}`).join('\n')}\n\n`;
+    const s = [...n.childNodes].map(nodeToMd).join('').trim();
+    if (WRAP[t]) return `${WRAP[t]}${s}${WRAP[t]}`;
+    if (/^h[1-3]$/.test(t)) return `${'#'.repeat(+t[1])} ${s}\n\n`;
+    if (t === 'p') return `${s}\n\n`;
+    if (t === 'blockquote') return `> ${s.replace(/\n+/g, '\n> ')}\n\n`;
+    if (t === 'a') return `[${s}](${n.getAttribute('href') || '#'})`;
+    return s ? `${s} ` : '';
+  };
+
+  const toMarkdown = (txt, name = '') => {
+    const s = txt.trim();
+    if (!s) return '';
+    const ext = name.split('.').pop().toLowerCase();
+    if (ext === 'md' || ext === 'txt') return s;
+    if (ext === 'json' || ((s[0] === '{' || s[0] === '[') && '}]'.includes(s.at(-1)))) {
+      try { return `\`\`\`json\n${JSON.stringify(JSON.parse(s), null, 2)}\n\`\`\``; } catch {}
+    }
+    const ls = s.split(/\r?\n/).filter((l) => l.trim());
+    if (ext === 'csv' || (ls.length >= 2 && !s.includes('<') && !/^[#*\->]/.test(s) && ls[0].includes(',') && ls.slice(0, 3).every((l) => l.split(',').length === ls[0].split(',').length))) {
+      return csvToMd(s);
+    }
+    if (/<[a-z][\s\S]*>/i.test(s)) {
+      return [...new DOMParser().parseFromString(s, 'text/html').body.childNodes].map(nodeToMd).join('').replace(/\n{3,}/g, '\n\n').trim();
+    }
+    return s;
+  };
+
+  const renderMarkdownPreview = (src) => {
+    const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    let h = '', ul = false, tb = false, pre = false, buf = [];
+    const end = () => { if (ul) (h += '</ul>', ul = false); if (tb) (h += '</tbody></table>', tb = false); };
+    for (const l of src.split(/\r?\n/)) {
+      if (l.startsWith('```')) { end(); pre ? (pre = false, h += `<pre><code>${esc(buf.join('\n'))}</code></pre>`) : (pre = true, buf = []); continue; }
+      if (pre) { buf.push(l); continue; }
+      if (!l.trim()) { end(); continue; }
+      if (/^#{1,3} /.test(l)) { end(); const n = l.indexOf(' '); h += `<h${n}>${fmt(l.slice(n + 1))}</h${n}>`; }
+      else if (l.startsWith('> ')) { end(); h += `<blockquote><p>${fmt(l.slice(2))}</p></blockquote>`; }
+      else if (/^[-*] /.test(l)) { if (tb) (h += '</tbody></table>', tb = false); if (!ul) (h += '<ul>', ul = true); h += `<li>${fmt(l.slice(2))}</li>`; }
+      else if (l.startsWith('|') && l.endsWith('|')) {
+        if (ul) (h += '</ul>', ul = false);
+        const cs = l.slice(1, -1).split('|').map((c) => c.trim());
+        if (cs.every((c) => /^:?-{2,}:?$/.test(c))) continue;
+        tb ? (h += `<tr>${cs.map((c) => `<td>${fmt(c)}</td>`).join('')}</tr>`) : (tb = true, h += `<table><thead><tr>${cs.map((c) => `<th>${fmt(c)}</th>`).join('')}</tr></thead><tbody>`);
+      } else { end(); h += `<p>${fmt(l)}</p>`; }
+    }
+    end();
+    return (pre ? `${h}<pre><code>${esc(buf.join('\n'))}</code></pre>` : h) || '<p>Waiting for input...</p>';
+  };
+
+  const bindMarkItDown = (signal, presets) => {
+    const labIn = $('#lab-input', appRoot);
+    const labOut = $('#lab-output', appRoot);
+    const labPrev = $('#lab-preview', appRoot);
+    const labDrop = $('#lab-dropzone', appRoot);
+    const labFile = $('#lab-file', appRoot);
+    const labStats = $('#lab-stats', appRoot);
+    const labSrc = $('#lab-source-name', appRoot);
+    const pBtns = $$('[data-lab-preset]', appRoot);
+    const vBtns = $$('[data-lab-view]', appRoot);
+    if (!labIn) return;
+
+    let md = '';
+    const syncStats = (inB) => {
+      if (!labStats) return;
+      const outB = new Blob([md]).size;
+      const tok = Math.max(1, Math.round(md.length / 4));
+      labStats.textContent = `${inB} B -> ${outB} B md (~${tok} tok)`;
     };
-
-    const rows = lines.map(parseRow);
-    const header = rows[0];
-    const separator = header.map(() => '---');
-    const body = rows.slice(1);
-    const fmt = (r) => `| ${r.map((c) => c.replace(/\|/g, '\\|')).join(' | ')} |`;
-
-    return [fmt(header), fmt(separator), ...body.map(fmt)].join('\n');
-  }
-
-  function convertHtmlNodeToMd(node) {
-    if (node.nodeType === Node.TEXT_NODE) {
-      return node.textContent.replace(/\s+/g, ' ');
-    }
-    if (node.nodeType !== Node.ELEMENT_NODE) return '';
-
-    const tag = node.tagName.toLowerCase();
-    const inner = () => Array.from(node.childNodes).map(convertHtmlNodeToMd).join('');
-
-    switch (tag) {
-      case 'script':
-      case 'style':
-        return '';
-      case 'h1':
-        return `# ${inner().trim()}\n\n`;
-      case 'h2':
-        return `## ${inner().trim()}\n\n`;
-      case 'h3':
-        return `### ${inner().trim()}\n\n`;
-      case 'p':
-        return `${inner().trim()}\n\n`;
-      case 'br':
-        return '\n';
-      case 'strong':
-      case 'b':
-        return `**${inner().trim()}**`;
-      case 'em':
-      case 'i':
-        return `*${inner().trim()}*`;
-      case 'code':
-        return `\`${node.textContent.trim()}\``;
-      case 'pre':
-        return `\`\`\`\n${node.textContent.trim()}\n\`\`\`\n\n`;
-      case 'blockquote':
-        return `> ${inner().trim().replace(/\n+/g, '\n> ')}\n\n`;
-      case 'a': {
-        const href = node.getAttribute('href') || '#';
-        return `[${inner().trim()}](${href})`;
+    const refresh = () => {
+      md = toMarkdown(labIn.value, labSrc?.textContent || '');
+      labOut.textContent = md || '// waiting for input';
+      labPrev.innerHTML = renderMarkdownPreview(md);
+      syncStats(new Blob([labIn.value]).size);
+    };
+    const loadBtn = (btn) => {
+      if (!btn) return;
+      const key = btn.dataset.labPreset;
+      const p = presets?.[key];
+      if (labSrc) labSrc.textContent = btn.dataset.name || p?.[0] || 'sample';
+      labIn.value = btn.dataset.sample || p?.[1] || '';
+      pBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      refresh();
+    };
+    const setView = (m) => {
+      vBtns.forEach((b) => b.classList.toggle('active', b.dataset.labView === m));
+      if (labOut && labPrev) { labOut.hidden = m !== 'raw'; labPrev.hidden = m !== 'preview'; }
+    };
+    const handleFile = async (f) => {
+      if (!f) return;
+      const ext = f.name.split('.').pop().toLowerCase();
+      if (labSrc) labSrc.textContent = f.name;
+      pBtns.forEach((b) => b.classList.remove('active'));
+      if (['html', 'htm', 'csv', 'json', 'txt', 'md', 'xml', 'svg'].includes(ext)) {
+        labIn.value = await f.text();
+        refresh();
+        return showToast(`Converted ${f.name}`);
       }
-      case 'ul':
-        return (
-          Array.from(node.children)
-            .map((li) => `- ${convertHtmlNodeToMd(li).trim()}`)
-            .join('\n') + '\n\n'
-        );
-      case 'ol':
-        return (
-          Array.from(node.children)
-            .map((li, i) => `${i + 1}. ${convertHtmlNodeToMd(li).trim()}`)
-            .join('\n') + '\n\n'
-        );
-      case 'li':
-        return inner();
-      case 'table': {
-        const rows = Array.from(node.querySelectorAll('tr')).map((tr) =>
-          Array.from(tr.children).map((cell) => cell.textContent.trim().replace(/\|/g, '\\|'))
-        );
-        if (rows.length === 0) return '';
-        const header = rows[0];
-        const sep = header.map(() => '---');
-        const fmt = (r) => `| ${r.join(' | ')} |`;
-        return [fmt(header), fmt(sep), ...rows.slice(1).map(fmt)].join('\n') + '\n\n';
-      }
-      default:
-        return inner();
-    }
-  }
-
-  function convertInputToMarkdown(text, sourceName = '') {
-    const trimmed = text.trim();
-    if (!trimmed) return '';
-
-    const ext = sourceName.split('.').pop().toLowerCase();
-    if (ext === 'md' || ext === 'txt') {
-      return trimmed;
-    }
-
-    if (ext === 'json' || (trimmed.startsWith('{') && trimmed.endsWith('}')) || (trimmed.startsWith('[') && trimmed.endsWith(']'))) {
       try {
-        const parsed = JSON.parse(trimmed);
-        return `\`\`\`json\n${JSON.stringify(parsed, null, 2)}\n\`\`\``;
-      } catch (_) {
-        // fallback below
-      }
-    }
-
-    const lines = trimmed.split(/\r?\n/).filter((l) => l.trim());
-    const looksTabularCsv =
-      lines.length >= 2 &&
-      !trimmed.includes('<') &&
-      !/^[#*\->]/.test(trimmed) &&
-      lines[0].includes(',') &&
-      lines.slice(0, 3).every((l) => l.split(',').length === lines[0].split(',').length);
-
-    if (ext === 'csv' || looksTabularCsv) {
-      return convertCsvToMarkdown(trimmed);
-    }
-
-    if (/<[a-z][\s\S]*>/i.test(trimmed)) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(trimmed, 'text/html');
-      return Array.from(doc.body.childNodes)
-        .map(convertHtmlNodeToMd)
-        .join('')
-        .replace(/\n{3,}/g, '\n\n')
-        .trim();
-    }
-
-    return trimmed;
-  }
-
-  function renderMarkdownSafely(md) {
-    const lines = md.split(/\r?\n/);
-    let html = '';
-    let inList = false;
-    let inTable = false;
-    let inCode = false;
-    let codeBuf = [];
-
-    const inlineFormat = (s) => {
-      let out = escapeHtml(s);
-      out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
-      out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-      return out;
-    };
-
-    const closeLists = () => {
-      if (inList) {
-        html += '</ul>';
-        inList = false;
-      }
-      if (inTable) {
-        html += '</tbody></table>';
-        inTable = false;
+        const fd = new FormData();
+        fd.append('file', f);
+        const r = await fetch('/markitdown/api/convert', { method: 'POST', body: fd });
+        if (!r.ok) throw 0;
+        md = (await r.json()).markdown || '';
+        labIn.value = `[Uploaded: ${f.name} (${f.size} B)]`;
+        labOut.textContent = md;
+        labPrev.innerHTML = renderMarkdownPreview(md);
+        syncStats(f.size);
+        showToast(`Converted via /markitdown/`);
+      } catch {
+        labIn.value = `<!-- Binary: ${f.name} (${f.size} B). /markitdown/ backend not deployed yet; drop .html, .csv, .json, or .txt to test locally. -->`;
+        refresh();
+        showToast('Binary parser activates on /markitdown/ deploy');
       }
     };
 
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
+    labIn.addEventListener('input', () => {
+      pBtns.forEach((b) => b.classList.remove('active'));
+      if (labSrc) labSrc.textContent = 'custom-input';
+      refresh();
+    }, { signal });
 
-      if (line.startsWith('```')) {
-        closeLists();
-        if (!inCode) {
-          inCode = true;
-          codeBuf = [];
-        } else {
-          inCode = false;
-          html += `<pre><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
+    pBtns.forEach((b) => b.addEventListener('click', () => loadBtn(b), { signal }));
+    vBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.labView), { signal }));
+
+    if (labDrop) {
+      ['dragenter', 'dragover'].forEach((ev) => labDrop.addEventListener(ev, (e) => { e.preventDefault(); labDrop.classList.add('dragover'); }, { signal }));
+      ['dragleave', 'drop'].forEach((ev) => labDrop.addEventListener(ev, (e) => { e.preventDefault(); labDrop.classList.remove('dragover'); }, { signal }));
+      labDrop.addEventListener('drop', (e) => e.dataTransfer?.files[0] && handleFile(e.dataTransfer.files[0]), { signal });
+    }
+    labFile?.addEventListener('change', (e) => e.target.files[0] && handleFile(e.target.files[0]), { signal });
+    $('#lab-copy-btn', appRoot)?.addEventListener('click', () => copyText(md, 'Markdown copied to clipboard'), { signal });
+
+    loadBtn(pBtns[0]);
+    setView('raw');
+  };
+
+  // ── Matrix Digital-Rain Canvas + 2s Forced Loading Screen ─────────────────
+  const startMatrixRain = () => {
+    if (!canvas) return () => {};
+    const ctx = canvas.getContext('2d');
+    const glyphs = '01DEADSHOTANK@VNIC-MAIN:/$#<>[]{}アイウエオカキクケコサシスセソ';
+    const fontSize = 14;
+    let width = 0, height = 0, drops = [], rafId = 0, lastDraw = 0;
+
+    const resize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      const cols = Math.max(1, Math.floor(width / fontSize));
+      const old = drops;
+      drops = Array.from({ length: cols }, (_, i) => old[i] ?? Math.floor(Math.random() * -30));
+    };
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    ctx.fillStyle = '#030604';
+    ctx.fillRect(0, 0, width, height);
+
+    const tick = (now) => {
+      rafId = requestAnimationFrame(tick);
+      if (now - lastDraw < 34) return;
+      lastDraw = now;
+
+      ctx.fillStyle = 'rgba(3, 6, 4, 0.14)';
+      ctx.fillRect(0, 0, width, height);
+      ctx.font = `${fontSize}px "IBM Plex Mono", ui-monospace, monospace`;
+
+      for (let i = 0; i < drops.length; i++) {
+        const y = drops[i] * fontSize;
+        if (y >= 0 && y < height + fontSize) {
+          const ch = glyphs[(Math.random() * glyphs.length) | 0];
+          const x = i * fontSize;
+          ctx.fillStyle = '#eafff0';
+          ctx.fillText(ch, x, y);
+          if (y - fontSize >= 0) {
+            ctx.fillStyle = Math.random() > 0.25 ? '#22c55e' : '#4ade80';
+            ctx.fillText(glyphs[(Math.random() * glyphs.length) | 0], x, y - fontSize);
+          }
         }
-        continue;
+        if (y > height && Math.random() > 0.968) drops[i] = 0;
+        else drops[i]++;
       }
-      if (inCode) {
-        codeBuf.push(line);
-        continue;
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+    };
+  };
+
+  const renderLoaderCard = (target) => {
+    if (!card) return;
+    card.dataset.target = target;
+    if (target === 'dev') {
+      card.innerHTML =
+        '<span class="ml-badge">Developer Mode</span>' +
+        '<div class="ml-title">deadshotank@vnic-main:~$ switch --mode=dev</div>' +
+        '<div class="ml-logs">' +
+        '  <div class="ml-log-line" id="ml-l1">[0.00s] loading IBM Plex Mono + Newsreader...</div>' +
+        '  <div class="ml-log-line" id="ml-l2" hidden>[0.65s] mounting DEADSHOTANK(1) man pages &amp; pixel icons...</div>' +
+        '  <div class="ml-log-line" id="ml-l3" hidden>[1.30s] wiring /markitdown/ hook &amp; Ctrl+K prompt...</div>' +
+        '  <div class="ml-log-line done" id="ml-l4" hidden>[2.00s] shell ready.</div>' +
+        '</div>' +
+        '<div class="ml-bar-track"><div class="ml-bar-fill" id="ml-fill"></div></div>' +
+        '<div class="ml-foot"><span>matrix transition</span><span id="ml-pct">0.0s / 2.0s</span></div>';
+    } else {
+      card.innerHTML =
+        '<span class="ml-badge">User Friendly Mode</span>' +
+        '<div class="ml-title">Simple Mode</div>' +
+        '<div class="ml-sub">Loading visual portfolio, MarkItDown studio &amp; channels...</div>' +
+        '<div class="ml-bar-track"><div class="ml-bar-fill" id="ml-fill"></div></div>' +
+        '<div class="ml-foot"><span>Preparing interface</span><span id="ml-pct">0%</span></div>';
+    }
+  };
+
+  const runMatrixTransition = (targetMode, { swap = false } = {}) => {
+    if (isTransitioning || !overlay) return;
+    isTransitioning = true;
+    renderLoaderCard(targetMode);
+    overlay.hidden = false;
+    requestAnimationFrame(() => overlay.classList.add('active'));
+
+    const stopRain = startMatrixRain();
+    const fill = $('#ml-fill', card);
+    const pct = $('#ml-pct', card);
+    const l2 = $('#ml-l2', card);
+    const l3 = $('#ml-l3', card);
+    const l4 = $('#ml-l4', card);
+    const DURATION = 2000;
+    const t0 = performance.now();
+    let swapped = !swap;
+
+    const frame = (now) => {
+      const elapsed = now - t0;
+      const ratio = Math.min(1, elapsed / DURATION);
+      if (fill) fill.style.width = `${(ratio * 100).toFixed(1)}%`;
+
+      if (targetMode === 'dev') {
+        if (pct) pct.textContent = `${(ratio * 2).toFixed(1)}s / 2.0s`;
+        if (elapsed >= 620 && l2) l2.hidden = false;
+        if (elapsed >= 1250 && l3) l3.hidden = false;
+        if (elapsed >= 1820 && l4) l4.hidden = false;
+      } else if (pct) {
+        pct.textContent = `${Math.round(ratio * 100)}%`;
       }
 
-      if (!line.trim()) {
-        closeLists();
-        continue;
+      if (!swapped && elapsed >= 380) {
+        swapped = true;
+        mountMode(targetMode, true);
       }
 
-      if (line.startsWith('# ')) {
-        closeLists();
-        html += `<h1>${inlineFormat(line.slice(2))}</h1>`;
-      } else if (line.startsWith('## ')) {
-        closeLists();
-        html += `<h2>${inlineFormat(line.slice(3))}</h2>`;
-      } else if (line.startsWith('### ')) {
-        closeLists();
-        html += `<h3>${inlineFormat(line.slice(4))}</h3>`;
-      } else if (line.startsWith('> ')) {
-        closeLists();
-        html += `<blockquote><p>${inlineFormat(line.slice(2))}</p></blockquote>`;
-      } else if (/^[-*] /.test(line)) {
-        if (inTable) {
-          html += '</tbody></table>';
-          inTable = false;
-        }
-        if (!inList) {
-          html += '<ul>';
-          inList = true;
-        }
-        html += `<li>${inlineFormat(line.slice(2))}</li>`;
-      } else if (line.startsWith('|') && line.endsWith('|')) {
-        if (inList) {
-          html += '</ul>';
-          inList = false;
-        }
-        const cells = line.slice(1, -1).split('|').map((c) => c.trim());
-        const isSep = cells.every((c) => /^:?-{2,}:?$/.test(c));
-        if (isSep) continue;
-        if (!inTable) {
-          inTable = true;
-          html += `<table><thead><tr>${cells.map((c) => `<th>${inlineFormat(c)}</th>`).join('')}</tr></thead><tbody>`;
-        } else {
-          html += `<tr>${cells.map((c) => `<td>${inlineFormat(c)}</td>`).join('')}</tr>`;
-        }
+      if (ratio < 1) {
+        requestAnimationFrame(frame);
       } else {
-        closeLists();
-        html += `<p>${inlineFormat(line)}</p>`;
+        overlay.classList.remove('active');
+        setTimeout(() => {
+          stopRain();
+          overlay.hidden = true;
+          isTransitioning = false;
+        }, 230);
       }
-    }
-    closeLists();
-    if (inCode) {
-      html += `<pre><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
-    }
-    return html || '<p class="mono" style="color:var(--text-3)">Output will appear here...</p>';
-  }
+    };
 
-  function updateLabOutput() {
-    if (!labInput || !labOutput || !labPreview) return;
-    const raw = labInput.value;
-    const srcName = labSourceName ? labSourceName.textContent : '';
-    currentMarkdown = convertInputToMarkdown(raw, srcName);
+    requestAnimationFrame(frame);
+  };
 
-    labOutput.textContent = currentMarkdown || '// Waiting for input...';
-    labPreview.innerHTML = renderMarkdownSafely(currentMarkdown);
+  // ── Simple Mode (User Friendly Mode) Initializer ──────────────────────────
+  const SIMPLE_PRESETS = {
+    invoice: ['invoice-oci-sample.html', '<h1>Cloud Infrastructure Summary</h1>\n<p>Prepared for <strong>Aftab Hossain</strong> (<code>vnic-main</code>) — Oracle Cloud Always-Free ARM.</p>\n<table><thead><tr><th>Service</th><th>Route</th><th>Status</th></tr></thead><tbody><tr><td>Portfolio</td><td>/</td><td>TLS 1.3 Active</td></tr><tr><td>Vaultwarden</td><td>/vault/</td><td>Docker :8080</td></tr><tr><td>MarkItDown</td><td>/markitdown/</td><td>Staging Hook Ready</td></tr></tbody></table>'],
+    csv: ['benchmarks.csv', 'Component,Engine,Payload_KB,Markdown_KB,Latency_ms\nHTML Parser,Client DOM,18.4,2.1,3\nCSV Matrix,Table Emitter,12.0,1.8,2\nPDF / DOCX,MarkItDown Server,840.0,6.4,190'],
+    notes: ['cse-lecture-notes.html', '<h2>Systems Architecture Notes</h2>\n<ul><li><strong>Rate limiting:</strong> Enforce <code>client_max_body_size 25M;</code> on file conversion routes.</li><li><strong>Isolation:</strong> Run MarkItDown workers inside an unprivileged container.</li></ul>\n<blockquote>"Simple infrastructure scales further than clever complexity."</blockquote>']
+  };
 
-    if (labStats) {
-      const inBytes = new Blob([raw]).size;
-      const outBytes = new Blob([currentMarkdown]).size;
-      const estTokens = Math.max(1, Math.round(currentMarkdown.length / 4));
-      labStats.textContent = `${inBytes} B in → ${outBytes} B MD (~${estTokens} tok)`;
-    }
-  }
-
-  function loadPreset(key) {
-    const preset = PRESETS[key];
-    if (!preset || !labInput) return;
-    labInput.value = preset.raw;
-    if (labSourceName) labSourceName.textContent = preset.name;
-    labPresetBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.labPreset === key));
-    updateLabOutput();
-  }
-
-  function setLabView(mode) {
-    currentView = mode;
-    labModeTabs.forEach((btn) => btn.classList.toggle('active', btn.dataset.labView === mode));
-    if (labOutput && labPreview) {
-      labOutput.hidden = mode !== 'raw';
-      labPreview.hidden = mode !== 'preview';
-    }
-  }
-
-  async function handleLabFile(file) {
-    if (!file || !labInput) return;
-    const ext = file.name.split('.').pop().toLowerCase();
-    if (labSourceName) labSourceName.textContent = file.name;
-    labPresetBtns.forEach((btn) => btn.classList.remove('active'));
-
-    if (['html', 'htm', 'csv', 'json', 'txt', 'md', 'xml', 'svg'].includes(ext)) {
-      const text = await file.text();
-      labInput.value = text;
-      updateLabOutput();
-      showToast(`Converted ${file.name} locally`);
-      return;
+  function initSimple(signal) {
+    const nav = $('.site-nav', appRoot);
+    if (nav) {
+      const syncNav = () => nav.classList.toggle('scrolled', window.scrollY > 24);
+      window.addEventListener('scroll', syncNav, { passive: true, signal });
+      syncNav();
     }
 
-    // For binary office/PDF docs, try live /markitdown/ backend hook if deployed
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('/markitdown/api/convert', { method: 'POST', body: formData });
-      if (res.ok) {
-        const data = await res.json();
-        labInput.value = `[Uploaded binary document: ${file.name} (${file.size} bytes)]`;
-        currentMarkdown = data.markdown || '';
-        if (labOutput) labOutput.textContent = currentMarkdown;
-        if (labPreview) labPreview.innerHTML = renderMarkdownSafely(currentMarkdown);
-        if (labStats) {
-          const outBytes = new Blob([currentMarkdown]).size;
-          const estTokens = Math.max(1, Math.round(currentMarkdown.length / 4));
-          labStats.textContent = `${file.size} B in → ${outBytes} B MD (~${estTokens} tok)`;
-        }
-        showToast(`Converted ${file.name} via /markitdown/`);
+    const mBtn = $('#mobile-menu-btn', appRoot);
+    const mDraw = $('#mobile-drawer', appRoot);
+    if (mBtn && mDraw) {
+      mBtn.addEventListener('click', () => {
+        const open = mDraw.classList.toggle('open');
+        mBtn.setAttribute('aria-expanded', String(open));
+      }, { signal });
+      $$('a, button', mDraw).forEach((el) => el.addEventListener('click', () => {
+        mDraw.classList.remove('open');
+        mBtn.setAttribute('aria-expanded', 'false');
+      }, { signal }));
+    }
+
+    $$('.bento-card', appRoot).forEach((c) => {
+      c.addEventListener('pointermove', (e) => {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        c.style.setProperty('--my', `${e.clientY - r.top}px`);
+      }, { signal });
+    });
+
+    const cWrap = $('#contact-wrapper', appRoot);
+    const cMain = $('#main-contact-btn', appRoot);
+    let revTm = null;
+    const collapseContact = () => {
+      if (!cWrap || !cMain) return;
+      cWrap.classList.remove('expanded');
+      cMain.setAttribute('aria-expanded', 'false');
+      clearTimeout(revTm);
+    };
+    if (cWrap && cMain) {
+      cMain.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        cWrap.classList.add('expanded');
+        cMain.setAttribute('aria-expanded', 'true');
+        clearTimeout(revTm);
+        revTm = setTimeout(collapseContact, 6000);
+      }, { signal });
+      doc.addEventListener('click', (e) => { if (!cWrap.contains(e.target)) collapseContact(); }, { signal });
+    }
+
+    const tCards = $$('.timeline-card', appRoot);
+    if (tCards.length && 'IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((ent) => {
+          if (ent.isIntersecting) { ent.target.classList.add('reveal'); obs.unobserve(ent.target); }
+        });
+      }, { threshold: 0.15 });
+      tCards.forEach((el, i) => { el.style.transitionDelay = `${i * 90}ms`; obs.observe(el); });
+      signal.addEventListener('abort', () => obs.disconnect(), { once: true });
+    } else {
+      tCards.forEach((el) => el.classList.add('reveal'));
+    }
+
+    const archBtn = $('#lab-arch-btn', appRoot);
+    const archDrawer = $('#lab-arch-drawer', appRoot);
+    archBtn?.addEventListener('click', () => {
+      const open = archDrawer.classList.toggle('open');
+      archBtn.setAttribute('aria-expanded', String(open));
+    }, { signal });
+
+    bindMarkItDown(signal, SIMPLE_PRESETS);
+
+    // Certificates filter & lightbox
+    const certCards = $$('.cert-item', appRoot);
+    const certFilterBtns = $$('[data-cert-filter]', appRoot);
+    const modal = $('#cert-modal', appRoot);
+    const modalImg = $('#modal-img', appRoot);
+    const modalTitle = $('#modal-title', appRoot);
+    const modalDesc = $('#modal-desc', appRoot);
+    const modalOpen = $('#modal-open', appRoot);
+    const prevBtn = $('#modal-prev-btn', appRoot);
+    const nextBtn = $('#modal-next-btn', appRoot);
+    let activeIdx = -1;
+    const visCerts = () => certCards.filter((c) => c.style.display !== 'none');
+    const openModal = (c) => {
+      if (!modal || !c) return;
+      activeIdx = visCerts().indexOf(c);
+      modalImg.src = c.dataset.src || '';
+      modalImg.alt = c.dataset.title || 'Certificate';
+      modalTitle.textContent = c.dataset.title || '';
+      modalDesc.textContent = c.dataset.desc || '';
+      modalOpen.href = c.dataset.src || '#';
+      modal.classList.add('open');
+      doc.body.style.overflow = 'hidden';
+    };
+    const closeModal = () => {
+      if (!modal) return;
+      modal.classList.remove('open');
+      doc.body.style.overflow = '';
+      activeIdx = -1;
+    };
+    if (certCards.length) {
+      certCards.forEach((c) => c.addEventListener('click', () => openModal(c), { signal }));
+      certFilterBtns.forEach((b) => b.addEventListener('click', () => {
+        const f = b.dataset.certFilter;
+        certFilterBtns.forEach((x) => x.classList.toggle('active', x === b));
+        certCards.forEach((c) => { c.style.display = f === 'all' || c.dataset.category === f ? '' : 'none'; });
+      }, { signal }));
+      $('#modal-close-btn', appRoot)?.addEventListener('click', closeModal, { signal });
+      modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); }, { signal });
+      prevBtn?.addEventListener('click', () => { const v = visCerts(); v.length && openModal(v[(activeIdx - 1 + v.length) % v.length]); }, { signal });
+      nextBtn?.addEventListener('click', () => { const v = visCerts(); v.length && openModal(v[(activeIdx + 1) % v.length]); }, { signal });
+    }
+
+    // Command Palette
+    const cmdOv = $('#cmd-overlay', appRoot);
+    const cmdIn = $('#cmd-input', appRoot);
+    const cmdList = $('#cmd-list', appRoot);
+    const isCert = Boolean(modal);
+    const jump = (id) => {
+      if (isCert) { markInternalNav(); location.href = `index.html#${id}`; }
+      else $(`#${id}`, appRoot)?.scrollIntoView({ behavior: 'smooth' });
+    };
+    const CMDS = [
+      ['Switch to Developer Mode', 'Matrix transition (2s)', () => runMatrixTransition('dev', { swap: true })],
+      ['Jump to MarkItDown Live Lab', '#work', () => jump('work')],
+      ['Open Certificates Archive', 'certificates.html', () => { markInternalNav(); location.href = 'certificates.html'; }],
+      ['Jump to Education Journey', '#journey', () => jump('journey')],
+      ['Jump to About & Channels', '#about', () => jump('about')],
+      ['Copy Email (mohammad.aftab1674@gmail.com)', 'clipboard', () => copyText('mohammad.aftab1674@gmail.com', 'Email copied to clipboard')],
+      ['Open GitHub Profile (DeadShotAnk)', 'external', () => open('https://github.com/DeadShotAnk', '_blank', 'noopener')],
+      ['Open Discord Server', 'external', () => open('https://discord.gg/ZGQ5tVJHNw', '_blank', 'noopener')],
+      ['Message on WhatsApp', 'external', () => open('https://wa.me/8801340862641', '_blank', 'noopener')]
+    ];
+    let flt = CMDS.slice(), sel = 0;
+
+    const renderCmds = () => {
+      if (!cmdList) return;
+      if (!flt.length) {
+        cmdList.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-3);font-size:0.84rem;">No matching command</div>';
         return;
       }
-    } catch (_) {
-      // Backend not live yet — explain cleanly
-    }
-
-    labInput.value = `<!-- Binary file selected: ${file.name} (${file.size} bytes) -->\n<!-- /markitdown/ backend service is not live yet. -->\n<!-- Try .html, .csv, .json, or .txt files in the client sandbox, or select a sample preset above. -->`;
-    updateLabOutput();
-    showToast('Binary parsers activate once /markitdown/ is deployed');
-  }
-
-  if (labInput) {
-    labInput.addEventListener('input', () => {
-      labPresetBtns.forEach((btn) => btn.classList.remove('active'));
-      if (labSourceName) labSourceName.textContent = 'custom-input';
-      updateLabOutput();
-    });
-
-    labPresetBtns.forEach((btn) => {
-      btn.addEventListener('click', () => loadPreset(btn.dataset.labPreset));
-    });
-
-    labModeTabs.forEach((btn) => {
-      btn.addEventListener('click', () => setLabView(btn.dataset.labView));
-    });
-
-    if (labDropZone) {
-      ['dragenter', 'dragover'].forEach((evt) =>
-        labDropZone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          labDropZone.classList.add('dragover');
-        })
-      );
-      ['dragleave', 'drop'].forEach((evt) =>
-        labDropZone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          labDropZone.classList.remove('dragover');
-        })
-      );
-      labDropZone.addEventListener('drop', (e) => {
-        const file = e.dataTransfer?.files?.[0];
-        if (file) handleLabFile(file);
+      cmdList.innerHTML = '';
+      flt.forEach(([label, hint, act], i) => {
+        const b = doc.createElement('button');
+        b.type = 'button';
+        b.className = `cmd-item${i === sel ? ' selected' : ''}`;
+        b.innerHTML = `<span class="cmd-item-left"><span>${esc(label)}</span></span><span class="cmd-item-hint">${esc(hint)}</span>`;
+        b.addEventListener('click', () => { cmdOv.classList.remove('open'); act(); }, { signal });
+        cmdList.appendChild(b);
       });
-    }
+    };
+    const openCmd = () => {
+      if (!cmdOv || !cmdIn) return;
+      flt = CMDS.slice(); sel = 0; cmdIn.value = '';
+      renderCmds();
+      cmdOv.classList.add('open');
+      setTimeout(() => cmdIn.focus(), 10);
+    };
+    const closeCmd = () => cmdOv?.classList.remove('open');
 
-    if (labFileInput) {
-      labFileInput.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (file) handleLabFile(file);
-      });
-    }
+    $('#cmd-trigger', appRoot)?.addEventListener('click', openCmd, { signal });
+    cmdOv?.addEventListener('click', (e) => { if (e.target === cmdOv) closeCmd(); }, { signal });
+    cmdIn?.addEventListener('input', () => {
+      const q = cmdIn.value.trim().toLowerCase();
+      flt = CMDS.filter(([l, h]) => l.toLowerCase().includes(q) || h.toLowerCase().includes(q));
+      sel = 0;
+      renderCmds();
+    }, { signal });
 
-    if (labCopyBtn) {
-      labCopyBtn.addEventListener('click', async () => {
-        if (!currentMarkdown) return;
-        try {
-          await navigator.clipboard.writeText(currentMarkdown);
-          showToast('Markdown copied to clipboard');
-        } catch (_) {
-          showToast('Clipboard blocked by browser');
-        }
-      });
-    }
-
-    if (labArchBtn && labArchDrawer) {
-      labArchBtn.addEventListener('click', () => {
-        const isOpen = labArchDrawer.classList.toggle('open');
-        labArchBtn.setAttribute('aria-expanded', String(isOpen));
-      });
-    }
-
-    loadPreset('invoice');
-    setLabView('raw');
-  }
-
-  // ── Certificates Filter & Keyboard Lightbox ───────────────────────────────
-  const certFilterBtns = document.querySelectorAll('[data-cert-filter]');
-  const certCards = Array.from(document.querySelectorAll('.cert-item'));
-  const modal = document.getElementById('cert-modal');
-  const modalImg = document.getElementById('modal-img');
-  const modalTitle = document.getElementById('modal-title');
-  const modalDesc = document.getElementById('modal-desc');
-  const modalOpen = document.getElementById('modal-open');
-  const modalCloseBtn = document.getElementById('modal-close-btn');
-  const modalPrevBtn = document.getElementById('modal-prev-btn');
-  const modalNextBtn = document.getElementById('modal-next-btn');
-
-  let activeCertIdx = -1;
-
-  function visibleCerts() {
-    return certCards.filter((card) => card.style.display !== 'none');
-  }
-
-  function showCertModal(card) {
-    if (!modal || !card) return;
-    const vis = visibleCerts();
-    activeCertIdx = vis.indexOf(card);
-    modalImg.src = card.dataset.src || '';
-    modalImg.alt = card.dataset.title || 'Certificate';
-    modalTitle.textContent = card.dataset.title || '';
-    modalDesc.textContent = card.dataset.desc || '';
-    modalOpen.href = card.dataset.src || '#';
-    modal.classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeCertModal() {
-    if (!modal) return;
-    modal.classList.remove('open');
-    document.body.style.overflow = '';
-    activeCertIdx = -1;
-  }
-
-  if (certCards.length > 0) {
-    certCards.forEach((card) => {
-      card.addEventListener('click', () => showCertModal(card));
-    });
-
-    certFilterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const filter = btn.dataset.certFilter;
-        certFilterBtns.forEach((b) => b.classList.toggle('active', b === btn));
-        certCards.forEach((card) => {
-          const cat = card.dataset.category || '';
-          card.style.display = filter === 'all' || cat === filter ? '' : 'none';
-        });
-      });
-    });
-
-    if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeCertModal);
-    if (modal) {
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeCertModal();
-      });
-    }
-    if (modalPrevBtn) {
-      modalPrevBtn.addEventListener('click', () => {
-        const vis = visibleCerts();
-        if (vis.length === 0) return;
-        const nextIdx = (activeCertIdx - 1 + vis.length) % vis.length;
-        showCertModal(vis[nextIdx]);
-      });
-    }
-    if (modalNextBtn) {
-      modalNextBtn.addEventListener('click', () => {
-        const vis = visibleCerts();
-        if (vis.length === 0) return;
-        const nextIdx = (activeCertIdx + 1) % vis.length;
-        showCertModal(vis[nextIdx]);
-      });
-    }
-  }
-
-  // ── Command Palette (Ctrl/Cmd + K) ────────────────────────────────────────
-  const cmdOverlay = document.getElementById('cmd-overlay');
-  const cmdInput = document.getElementById('cmd-input');
-  const cmdList = document.getElementById('cmd-list');
-  const cmdTrigger = document.getElementById('cmd-trigger');
-  const isCertPage = Boolean(document.getElementById('cert-modal'));
-
-  const COMMANDS = [
-    {
-      label: 'Jump to MarkItDown Live Lab',
-      hint: '#labs',
-      icon: 'fa-solid fa-terminal',
-      action: () => {
-        if (isCertPage) window.location.href = 'index.html#work';
-        else document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
-      }
-    },
-    {
-      label: 'Open Certificates Archive',
-      hint: 'certificates.html',
-      icon: 'fa-solid fa-award',
-      action: () => {
-        if (isCertPage) window.scrollTo({ top: 0, behavior: 'smooth' });
-        else window.location.href = 'certificates.html';
-      }
-    },
-    {
-      label: 'Jump to Education Journey',
-      hint: '#journey',
-      icon: 'fa-solid fa-graduation-cap',
-      action: () => {
-        if (isCertPage) window.location.href = 'index.html#journey';
-        else document.getElementById('journey')?.scrollIntoView({ behavior: 'smooth' });
-      }
-    },
-    {
-      label: 'Jump to About & Channels',
-      hint: '#about',
-      icon: 'fa-solid fa-user-astronaut',
-      action: () => {
-        if (isCertPage) window.location.href = 'index.html#about';
-        else document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
-      }
-    },
-    {
-      label: 'Copy Email (mohammad.aftab1674@gmail.com)',
-      hint: 'clipboard',
-      icon: 'fa-regular fa-envelope',
-      action: async () => {
-        try {
-          await navigator.clipboard.writeText('mohammad.aftab1674@gmail.com');
-          showToast('Email copied to clipboard');
-        } catch (_) {
-          window.location.href = 'mailto:mohammad.aftab1674@gmail.com';
-        }
-      }
-    },
-    {
-      label: 'Open GitHub Profile (DeadShotAnk)',
-      hint: 'external',
-      icon: 'fab fa-github',
-      action: () => window.open('https://github.com/DeadShotAnk', '_blank', 'noopener')
-    },
-    {
-      label: 'Open Discord Server',
-      hint: 'external',
-      icon: 'fab fa-discord',
-      action: () => window.open('https://discord.gg/BZTs6M8p', '_blank', 'noopener')
-    },
-    {
-      label: 'Message on WhatsApp',
-      hint: 'external',
-      icon: 'fab fa-whatsapp',
-      action: () => window.open('https://wa.me/8801340862641', '_blank', 'noopener')
-    }
-  ];
-
-  let filteredCmds = COMMANDS.slice();
-  let selectedCmdIdx = 0;
-
-  function renderCmdList() {
-    if (!cmdList) return;
-    cmdList.innerHTML = '';
-    if (filteredCmds.length === 0) {
-      cmdList.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-3);font-size:0.84rem;">No matching command</div>';
-      return;
-    }
-    filteredCmds.forEach((cmd, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `cmd-item${idx === selectedCmdIdx ? ' selected' : ''}`;
-      btn.innerHTML = `<span class="cmd-item-left"><i class="${escapeHtml(cmd.icon)}" style="width:16px;text-align:center;color:var(--accent-soft)"></i><span>${escapeHtml(cmd.label)}</span></span><span class="cmd-item-hint">${escapeHtml(cmd.hint)}</span>`;
-      btn.addEventListener('click', () => {
-        closeCmdPalette();
-        cmd.action();
-      });
-      cmdList.appendChild(btn);
-    });
-  }
-
-  function openCmdPalette() {
-    if (!cmdOverlay || !cmdInput) return;
-    filteredCmds = COMMANDS.slice();
-    selectedCmdIdx = 0;
-    cmdInput.value = '';
-    renderCmdList();
-    cmdOverlay.classList.add('open');
-    setTimeout(() => cmdInput.focus(), 10);
-  }
-
-  function closeCmdPalette() {
-    if (!cmdOverlay) return;
-    cmdOverlay.classList.remove('open');
-  }
-
-  if (cmdTrigger && cmdOverlay && cmdInput) {
-    cmdTrigger.addEventListener('click', openCmdPalette);
-    cmdOverlay.addEventListener('click', (e) => {
-      if (e.target === cmdOverlay) closeCmdPalette();
-    });
-    cmdInput.addEventListener('input', () => {
-      const q = cmdInput.value.trim().toLowerCase();
-      filteredCmds = COMMANDS.filter(
-        (c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q)
-      );
-      selectedCmdIdx = 0;
-      renderCmdList();
-    });
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      if (cmdOverlay?.classList.contains('open')) closeCmdPalette();
-      else openCmdPalette();
-      return;
-    }
-
-    if (e.key === 'Escape') {
-      if (cmdOverlay?.classList.contains('open')) closeCmdPalette();
-      if (modal?.classList.contains('open')) closeCertModal();
-      collapseContact();
-      return;
-    }
-
-    if (cmdOverlay?.classList.contains('open')) {
-      if (e.key === 'ArrowDown') {
+    doc.addEventListener('keydown', (e) => {
+      if (isTransitioning) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        selectedCmdIdx = (selectedCmdIdx + 1) % Math.max(1, filteredCmds.length);
-        renderCmdList();
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        selectedCmdIdx = (selectedCmdIdx - 1 + filteredCmds.length) % Math.max(1, filteredCmds.length);
-        renderCmdList();
-      } else if (e.key === 'Enter' && filteredCmds[selectedCmdIdx]) {
-        e.preventDefault();
-        const chosen = filteredCmds[selectedCmdIdx];
-        closeCmdPalette();
-        chosen.action();
+        cmdOv?.classList.contains('open') ? closeCmd() : openCmd();
+        return;
       }
-      return;
+      if (e.key === 'Escape') {
+        if (cmdOv?.classList.contains('open')) closeCmd();
+        if (modal?.classList.contains('open')) closeModal();
+        collapseContact();
+        return;
+      }
+      if (cmdOv?.classList.contains('open')) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % Math.max(1, flt.length); renderCmds(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + flt.length) % Math.max(1, flt.length); renderCmds(); }
+        else if (e.key === 'Enter' && flt[sel]) { e.preventDefault(); const fn = flt[sel][2]; closeCmd(); fn(); }
+        return;
+      }
+      if (modal?.classList.contains('open')) {
+        if (e.key === 'ArrowLeft') prevBtn?.click();
+        if (e.key === 'ArrowRight') nextBtn?.click();
+      }
+    }, { signal });
+
+    $$('[data-switch-mode="dev"]', appRoot).forEach((b) => {
+      b.addEventListener('click', () => runMatrixTransition('dev', { swap: true }), { signal });
+    });
+  }
+
+  // ── Developer Mode Initializer ────────────────────────────────────────────
+  function initDev(signal) {
+    const tBtn = $('#theme-toggle', appRoot);
+    const TH = ['auto', 'light', 'dark'];
+    const getT = () => { try { const v = localStorage.getItem('aftab_theme'); return TH.includes(v) ? v : 'auto'; } catch { return 'auto'; } };
+    const setT = (m) => {
+      m === 'auto' ? delete root.dataset.theme : (root.dataset.theme = m);
+      try { m === 'auto' ? localStorage.removeItem('aftab_theme') : localStorage.setItem('aftab_theme', m); } catch {}
+      if (tBtn) tBtn.textContent = `theme: ${m}`;
+    };
+    const cycleT = () => { const n = TH[(TH.indexOf(getT()) + 1) % 3]; setT(n); showToast(`theme: ${n}`); };
+    setT(getT());
+    tBtn?.addEventListener('click', cycleT, { signal });
+
+    const cBtn = $('#contact-btn', appRoot);
+    const cPop = $('#contact-pop', appRoot);
+    const placePop = () => {
+      if (!cBtn || !cPop) return;
+      const r = cBtn.getBoundingClientRect();
+      const w = Math.min(310, innerWidth - 24);
+      cPop.style.top = `${r.bottom + 6}px`;
+      cPop.style.left = `${Math.max(12, Math.min(r.right - w, innerWidth - w - 12))}px`;
+      cPop.style.right = 'auto';
+    };
+    if (cBtn && cPop) {
+      'popover' in HTMLElement.prototype
+        ? cPop.addEventListener('toggle', (e) => e.newState === 'open' && placePop(), { signal })
+        : cBtn.addEventListener('click', () => { cPop.hidden = !cPop.hidden; placePop(); }, { signal });
+      window.addEventListener('resize', placePop, { passive: true, signal });
     }
 
-    if (modal?.classList.contains('open')) {
-      if (e.key === 'ArrowLeft') modalPrevBtn?.click();
-      if (e.key === 'ArrowRight') modalNextBtn?.click();
+    const stEl = $('#vm-status', appRoot);
+    if (stEl && window.fetch) {
+      const ctrl = window.AbortController ? new AbortController() : null;
+      const tm = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+      fetch('/status.json', { cache: 'no-store', signal: ctrl?.signal })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          clearTimeout(tm);
+          if (!d || (!d.uptime && !d.load && !d.last_deploy)) return;
+          const lbl = doc.createElement('span');
+          lbl.className = 'label';
+          lbl.textContent = 'vnic-main: ';
+          const txt = [d.uptime && `up ${d.uptime}`, d.load && `load ${d.load}`, d.last_deploy && `deploy ${d.last_deploy}`].filter(Boolean).join(' · ');
+          stEl.replaceChildren(lbl, doc.createTextNode(txt));
+          stEl.hidden = false;
+        }).catch(() => clearTimeout(tm));
+    }
+
+    bindMarkItDown(signal);
+
+    // Certificates filter & <dialog>
+    const certDlg = $('#cert-dialog', appRoot);
+    const certs = $$('.cert-entry', appRoot);
+    const fBtns = $$('[data-cert-filter]', appRoot);
+    const prevB = $('#modal-prev-btn', appRoot);
+    const nextB = $('#modal-next-btn', appRoot);
+    let curCert = -1;
+    const vis = () => certs.filter((c) => !c.hidden);
+    const openCert = (c) => {
+      if (!certDlg || !c) return;
+      curCert = vis().indexOf(c);
+      $('#modal-img', appRoot).src = c.dataset.src || '';
+      $('#modal-img', appRoot).alt = c.dataset.title || 'Certificate';
+      $('#modal-title', appRoot).textContent = c.dataset.title || '';
+      $('#modal-desc', appRoot).textContent = c.dataset.desc || '';
+      $('#modal-open', appRoot).href = c.dataset.src || '#';
+      certDlg.showModal?.();
+    };
+    if (certs.length) {
+      certs.forEach((c) => c.addEventListener('click', () => openCert(c), { signal }));
+      fBtns.forEach((b) => b.addEventListener('click', () => {
+        const f = b.dataset.certFilter;
+        fBtns.forEach((x) => x.classList.toggle('active', x === b));
+        certs.forEach((c) => { c.hidden = !(f === 'all' || c.dataset.category === f); });
+      }, { signal }));
+      $('#modal-close-btn', appRoot)?.addEventListener('click', () => certDlg.close(), { signal });
+      certDlg?.addEventListener('click', (e) => { if (e.target === certDlg) certDlg.close(); }, { signal });
+      prevB?.addEventListener('click', () => { const v = vis(); v.length && openCert(v[(curCert - 1 + v.length) % v.length]); }, { signal });
+      nextB?.addEventListener('click', () => { const v = vis(); v.length && openCert(v[(curCert + 1) % v.length]); }, { signal });
+    }
+
+    // Terminal Command Prompt (<dialog>)
+    const cmdDlg = $('#cmd-dialog', appRoot);
+    const cmdIn = $('#cmd-input', appRoot);
+    const cmdList = $('#cmd-results', appRoot);
+    const isCert = Boolean(certDlg);
+    const jump = (id) => {
+      if (isCert) { markInternalNav(); location.href = `index.html#${id}`; }
+      else $(`#${id}`, appRoot)?.scrollIntoView();
+    };
+    const CMDS = [
+      ['switch simple', 'User Friendly Mode (2s)', () => runMatrixTransition('simple', { swap: true })],
+      ['open markitdown', '#markitdown', () => jump('markitdown')],
+      ['open projects', '#work', () => jump('work')],
+      ['open certificates', 'certificates.html', () => { markInternalNav(); location.href = 'certificates.html'; }],
+      ['open education', '#journey', () => jump('journey')],
+      ['theme toggle', 'light / dark / auto', cycleT],
+      ['copy email', 'mohammad.aftab1674@gmail.com', () => copyText('mohammad.aftab1674@gmail.com', 'copied email')],
+      ['open github', 'DeadShotAnk', () => open('https://github.com/DeadShotAnk', '_blank', 'noopener')],
+      ['open discord', 'discord.gg/ZGQ5tVJHNw', () => open('https://discord.gg/ZGQ5tVJHNw', '_blank', 'noopener')],
+      ['open whatsapp', '+880 1340-862641', () => open('https://wa.me/8801340862641', '_blank', 'noopener')]
+    ];
+    let flt = CMDS.slice(), sel = 0;
+
+    const renderCmds = () => {
+      if (!cmdList) return;
+      if (!flt.length) return void (cmdList.innerHTML = '<div class="cmd-row">no matching command</div>');
+      cmdList.replaceChildren(...flt.map(([lbl, hnt, fn], i) => {
+        const b = doc.createElement('button');
+        b.type = 'button';
+        b.className = `cmd-row${i === sel ? ' selected' : ''}`;
+        b.setAttribute('role', 'option');
+        b.setAttribute('aria-selected', String(i === sel));
+        const l = doc.createElement('span'); l.textContent = `> ${lbl}`;
+        const r = doc.createElement('span'); r.className = 'cmd-hint'; r.textContent = hnt;
+        b.append(l, r);
+        b.addEventListener('click', () => { cmdDlg.close(); fn(); }, { signal });
+        return b;
+      }));
+    };
+    const openCmd = () => {
+      if (!cmdDlg || !cmdIn) return;
+      flt = CMDS.slice(); sel = 0; cmdIn.value = '';
+      renderCmds();
+      cmdDlg.showModal?.();
+      cmdIn.focus();
+    };
+
+    $('#cmd-trigger', appRoot)?.addEventListener('click', openCmd, { signal });
+    $('#cmd-close', appRoot)?.addEventListener('click', () => cmdDlg?.close(), { signal });
+    cmdDlg?.addEventListener('click', (e) => { if (e.target === cmdDlg) cmdDlg.close(); }, { signal });
+    cmdIn?.addEventListener('input', () => {
+      const q = cmdIn.value.trim().toLowerCase();
+      flt = CMDS.filter(([l, h]) => l.includes(q) || h.includes(q));
+      sel = 0;
+      renderCmds();
+    }, { signal });
+
+    window.addEventListener('keydown', (e) => {
+      if (isTransitioning) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        cmdDlg?.open ? cmdDlg.close() : openCmd();
+        return;
+      }
+      if (cmdDlg?.open) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % Math.max(1, flt.length); renderCmds(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + flt.length) % Math.max(1, flt.length); renderCmds(); }
+        else if (e.key === 'Enter' && flt[sel]) { e.preventDefault(); const fn = flt[sel][2]; cmdDlg.close(); fn(); }
+        return;
+      }
+      if (certDlg?.open) {
+        if (e.key === 'ArrowLeft') prevB?.click();
+        if (e.key === 'ArrowRight') nextB?.click();
+        return;
+      }
+      const tag = doc.activeElement?.tagName;
+      if (e.key === 't' && !e.ctrlKey && !e.metaKey && !e.altKey && tag !== 'INPUT' && tag !== 'TEXTAREA') cycleT();
+    }, { signal });
+
+    $$('[data-switch-mode="simple"]', appRoot).forEach((b) => {
+      b.addEventListener('click', () => runMatrixTransition('simple', { swap: true }), { signal });
+    });
+  }
+
+  // ── Mode Mounting & Navigation Tracking ───────────────────────────────────
+  function markInternalNav() {
+    try { sessionStorage.setItem('aftab_nav_internal', '1'); } catch {}
+  }
+
+  function mountMode(mode, persist = false) {
+    modeAbort?.abort();
+    modeAbort = new AbortController();
+    activeMode = mode === 'dev' ? 'dev' : 'simple';
+    root.dataset.mode = activeMode;
+    if (persist) {
+      try { localStorage.setItem('aftab_site_mode', activeMode); } catch {}
+    }
+
+    const isDev = activeMode === 'dev';
+    if (modeCss) modeCss.href = isDev ? 'dev.css' : 'simple.css';
+    if (gfontsLink) gfontsLink.disabled = isDev;
+    if (faLink) faLink.disabled = isDev;
+
+    const tpl = $(isDev ? '#tpl-dev' : '#tpl-simple');
+    if (tpl && appRoot) {
+      appRoot.replaceChildren(tpl.content.cloneNode(true));
+    }
+
+    const pageBase = location.pathname.endsWith('certificates.html') ? 'Certificates' : 'Aftab Hossain (DeadShotAnk)';
+    doc.title = `${pageBase} — ${isDev ? 'Developer Mode' : 'User Friendly Mode'}`;
+
+    if (isDev) initDev(modeAbort.signal);
+    else initSimple(modeAbort.signal);
+
+    if (persist) window.scrollTo(0, 0);
+  }
+
+  // Mark same-site navigation links so switching index <-> certificates stays instant
+  appRoot?.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a) return;
+    const href = a.getAttribute('href') || '';
+    if (href.startsWith('index.html') || href.startsWith('certificates.html')) {
+      markInternalNav();
     }
   });
+
+  // Boot sequence on load
+  mountMode(activeMode, false);
+
+  let internalNav = false;
+  try {
+    internalNav = sessionStorage.getItem('aftab_nav_internal') === '1';
+    sessionStorage.removeItem('aftab_nav_internal');
+  } catch {}
+
+  if (!internalNav) {
+    runMatrixTransition(activeMode, { swap: false });
+  }
 })();
